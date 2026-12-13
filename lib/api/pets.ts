@@ -4,6 +4,7 @@ import type { ImagePickerAsset } from 'expo-image-picker';
 
 import type { Pet } from '../../types/database';
 import { getSupabase } from '../supabase';
+import { fetchRecords } from './records';
 
 export type PetInput = Pick<Pet, 'name' | 'species' | 'breed' | 'birth_date' | 'avatar_path'>;
 const columns = 'id,owner_id,name,species,breed,birth_date,avatar_path,created_at';
@@ -31,9 +32,12 @@ export async function updatePet(userId: string, id: string, values: PetInput): P
 }
 
 export async function deletePet(userId: string, id: string) {
+  // The foreign key cascades the rows, so collect storage paths before deletion.
+  const records = await fetchRecords(id);
   const { error } = await getSupabase().from('pets').delete()
     .eq('owner_id', userId).eq('id', id).select('id').single();
   if (error) throw error;
+  return records.flatMap(row => row.sticker_path ? [row.sticker_path] : []);
 }
 
 export function avatarUrl(path: string) {

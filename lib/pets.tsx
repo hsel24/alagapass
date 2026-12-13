@@ -6,6 +6,7 @@ import {
 
 import type { Pet } from '../types/database';
 import * as api from './api/pets';
+import { removeStickers } from './api/records';
 import type { PetCache, PetSnapshot } from './cache';
 
 function usePetList(cache: PetCache) {
@@ -100,7 +101,12 @@ function usePetList(cache: PetCache) {
 
   function deletePet(pet: Pet) {
     return mutate(async pets => {
-      await api.deletePet(userId, pet.id);
+      const stickers = await api.deletePet(userId, pet.id);
+      if (stickers.length) {
+        void removeStickers(userId, stickers).catch(() => {
+          setWarning('Some encrypted stickers could not be removed from storage.');
+        });
+      }
       if (pet.avatar_path) cleanup(pet.avatar_path);
       return pets.filter(row => row.id !== pet.id);
     });

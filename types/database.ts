@@ -1,4 +1,4 @@
-// Public schema from 0001_init_alagapass.sql. Dates and UUIDs travel as strings.
+// Public schema through migration 0002. Dates and UUIDs travel as strings.
 export interface Pet {
   id: string;
   owner_id: string;
@@ -13,11 +13,14 @@ export interface Pet {
 export interface HealthRecord {
   id: string;
   pet_id: string;
-  category: 'vaccine' | 'preventive';
+  category: 'vaccine' | 'deworming' | 'tick_flea' | 'preventive';
   label: string;
   administered_on: string;
   next_due_on: string | null;
   clinic: string | null;
+  vet: string | null;
+  sticker_path: string | null;
+  sticker_key: string | null;
   notes: string | null;
   created_at: string;
 }

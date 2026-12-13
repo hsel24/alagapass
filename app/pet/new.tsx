@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar } from '../../components/PetCard';
+import { Avatar } from '../../components/Avatar';
 import { Button, Choice, Field } from '../../components/ui';
 import { avatarUrl } from '../../lib/api/pets';
 import { usePets } from '../../lib/pets';

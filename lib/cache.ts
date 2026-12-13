@@ -1,6 +1,25 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { Pet } from '../types/database';
+import type { HealthRecord, Pet } from '../types/database';
+import { presets, validDay } from './passport';
+import { clearMedia } from './recordMedia';
+
+export type RecordSnapshot = { savedAt: string; records: HealthRecord[] };
+
+function isRecord(value: unknown, userId: string, petId: string): value is HealthRecord {
+  if (!value || typeof value !== 'object') return false;
+  const row = value as Record<string, unknown>;
+  return row.pet_id === petId && typeof row.id === 'string' && !!row.id &&
+    typeof row.category === 'string' && Object.hasOwn(presets, row.category) &&
+    typeof row.label === 'string' && !!row.label.trim() &&
+    typeof row.administered_on === 'string' && validDay(row.administered_on) &&
+    (row.next_due_on === null || (typeof row.next_due_on === 'string' &&
+      validDay(row.next_due_on) && row.next_due_on >= row.administered_on)) &&
+    typeof row.created_at === 'string' && Number.isFinite(Date.parse(row.created_at)) &&
+    (row.sticker_path === null || (typeof row.sticker_path === 'string' &&
+      row.sticker_path.startsWith(userId + '/records/') && /\/records\/[\da-f-]{36}\.enc$/.test(row.sticker_path))) &&
+    row.notes === null && row.sticker_key === null && row.clinic === null && row.vet === null;
+}
 
 export interface PetSnapshot {
   savedAt: string;
@@ -61,12 +80,68 @@ export class PetCache {
       return Promise.reject(new Error('Invalid pet snapshot'));
     }
     const raw = JSON.stringify({ ...snapshot, version: 1, userId: this.userId });
-    this.pending = this.pending.catch(() => {}).then(() => AsyncStorage.setItem(this.key, raw));
+    return this.enqueue(() => AsyncStorage.setItem(this.key, raw));
+  }
+
+  enqueue(operation: () => Promise<void>) {
+    if (this.retired) return Promise.resolve();
+    this.pending = this.pending.catch(() => {}).then(operation);
     return this.pending;
+  }
+
+  private get recordPrefix() {
+    return '@alagapass/records/v1/' + this.userId + '/';
+  }
+
+  async readRecords(petId: string): Promise<RecordSnapshot | null> {
+    try {
+      const raw = await AsyncStorage.getItem(this.recordPrefix + petId);
+      if (!raw || this.retired) return null;
+      const snapshot: unknown = JSON.parse(raw);
+      if (!snapshot || typeof snapshot !== 'object') return null;
+      const data = snapshot as Record<string, unknown>;
+      if (data.version !== 1 || data.userId !== this.userId || data.petId !== petId ||
+        typeof data.savedAt !== 'string' || !Number.isFinite(Date.parse(data.savedAt)) ||
+        !Array.isArray(data.records) || !data.records.every(row => isRecord(row, this.userId, petId))) return null;
+      return { savedAt: data.savedAt, records: data.records };
+    } catch {
+      return null;
+    }
+  }
+
+  writeRecords(petId: string, snapshot: RecordSnapshot) {
+    const records = snapshot.records.map(({ id, pet_id, category, label, administered_on,
+      next_due_on, created_at, sticker_path }) => ({
+      id, pet_id, category, label, administered_on, next_due_on, created_at, sticker_path,
+      clinic: null, vet: null, notes: null, sticker_key: null,
+    }));
+    if (!records.every(row => isRecord(row, this.userId, petId))) {
+      return Promise.reject(new Error('Invalid record snapshot'));
+    }
+    const raw = JSON.stringify({ version: 1, userId: this.userId, petId, savedAt: snapshot.savedAt, records });
+    return this.enqueue(() => AsyncStorage.setItem(this.recordPrefix + petId, raw));
+  }
+
+  pruneRecords(petIds: string[]) {
+    return this.enqueue(async () => {
+      for (const key of await AsyncStorage.getAllKeys()) {
+        if (!key.startsWith(this.recordPrefix)) continue;
+        const id = key.slice(this.recordPrefix.length);
+        if (!petIds.includes(id)) {
+          await AsyncStorage.removeItem(key);
+          await clearMedia(this.userId, id);
+        }
+      }
+    });
   }
 
   clear() {
     this.retired = true;
-    return this.pending.catch(() => {}).then(() => AsyncStorage.removeItem(this.key));
+    return this.pending.catch(() => {}).then(async () => {
+      await AsyncStorage.removeItem(this.key);
+      const keys = (await AsyncStorage.getAllKeys()).filter(key => key.startsWith(this.recordPrefix));
+      if (keys.length) await AsyncStorage.multiRemove(keys);
+      await clearMedia(this.userId);
+    });
   }
 }

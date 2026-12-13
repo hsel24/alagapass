@@ -6,6 +6,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { AuthProvider, useAuth } from '../lib/auth';
 import { PetsProvider } from '../lib/pets';
+import { PassportProvider } from '../lib/records';
 
 function Routes() {
   const { account } = useAuth();
@@ -22,15 +23,20 @@ function Routes() {
       <Stack.Protected guard={!!account}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="pet/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="pet/[id]" />
+        <Stack.Screen name="record/new" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!account}>
         <Stack.Screen name="(auth)/login" />
       </Stack.Protected>
     </Stack>
   );
-  return account
-    ? <PetsProvider key={account.userId} cache={account}>{stack}</PetsProvider>
-    : stack;
+  if (!account) return stack;
+  return (
+    <PetsProvider key={account.userId} cache={account}>
+      <PassportProvider cache={account}>{stack}</PassportProvider>
+    </PetsProvider>
+  );
 }
 
 export default function RootLayout() {

@@ -1,0 +1,112 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import IdCard from 'lucide-react-native/icons/id-card';
+import Plus from 'lucide-react-native/icons/plus';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Avatar } from '../../components/Avatar';
+import { QuickPassModal } from '../../components/QuickPassModal';
+import { VaccineBadge } from '../../components/VaccineBadge';
+import { Button } from '../../components/ui';
+import { categoryNames, displayDay, displaySync, latestRecords } from '../../lib/passport';
+import { passportAvatar } from '../../lib/recordMedia';
+import { usePassport } from '../../lib/records';
+import type { HealthRecord } from '../../types/database';
+
+export default function PassportScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const { pet, passport, snapshot, status, warning, offline, readOnly, retry, caching } = usePassport(id);
+  const [show, setShow] = useState(false);
+  const latest = new Set(latestRecords(snapshot?.records ?? []).map(row => row.id));
+  const stale = offline || status === 'failed';
+  const back = () => router.canGoBack() ? router.back() : router.replace('/');
+  const edit = (recordId?: string) => router.push({
+    pathname: '/record/new', params: recordId ? { petId: id, recordId } : { petId: id },
+  });
+
+  function confirmDelete(row: HealthRecord) {
+    Alert.alert('Delete record?', `Remove ${row.label} from ${displayDay(row.administered_on)} and its sticker?`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => {
+        void passport?.delete(row.id).catch(() => Alert.alert('Could not delete', 'Refresh and try again.'));
+      } },
+    ]);
+  }
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#fafaf9' }}>
+      <ScrollView>
+        <View className="w-full max-w-xl self-center gap-5 px-5 pb-10 pt-2">
+          <Pressable accessibilityRole="button" onPress={back} className="min-h-12 flex-row items-center gap-2 self-start">
+            <ArrowLeft color="#115e59" size={20} /><Text className="font-semibold text-teal-800">My Pets</Text>
+          </Pressable>
+          {!pet ? <Text>Waiting for a matching pet profile. Check My Pets and refresh.</Text> : (
+            <>
+              <View className="gap-5 rounded-3xl bg-teal-950 p-5">
+                <Text className="text-xs font-bold uppercase tracking-widest text-teal-200">Health passport</Text>
+                <View className="flex-row items-center gap-4">
+                  <Avatar species={pet.species} uri={passportAvatar(pet)} />
+                  <View className="flex-1 gap-1">
+                    <Text accessibilityRole="header" className="text-3xl font-bold text-white">{pet.name}</Text>
+                    <Text className="text-base text-teal-50">{[pet.species, pet.breed].filter(Boolean).join(' · ')}</Text>
+                    {pet.birth_date && <Text className="text-sm text-teal-100">Born {displayDay(pet.birth_date)}</Text>}
+                  </View>
+                </View>
+                <Button label="Show Guard / Groomer Pass" secondary icon={<IdCard size={20} color="#115e59" />}
+                  onPress={() => setShow(true)} />
+              </View>
+              <View className="gap-2">
+                {stale && <Text className="font-bold text-amber-900">{offline ? 'Offline' : 'Refresh failed'} · Read only</Text>}
+                <Text className="text-sm text-slate-600">
+                  {snapshot ? 'Last synced ' + displaySync(snapshot.savedAt) : stale
+                    ? 'Connect and refresh to save a passport for offline use.' : 'Loading passport…'}
+                </Text>
+                {caching && <Text className="text-teal-800">Saving offline copy…</Text>}
+                {!!warning && <Text className="text-amber-900">{warning}</Text>}
+                {(stale || !!warning) && <Button label="Refresh" secondary onPress={retry} />}
+              </View>
+              <View className="flex-row flex-wrap items-center justify-between gap-2">
+                <Text className="text-2xl font-bold text-teal-950">Timeline</Text>
+                <Button icon={<Plus size={18} color="white" />} label="Log Record" disabled={readOnly} onPress={() => edit()} />
+              </View>
+              {snapshot && !snapshot.records.length && (
+                <Text className="text-base leading-6 text-slate-600">No records yet. Log a vaccination, deworming or tick and flea treatment.</Text>
+              )}
+              {snapshot?.records.map(row => (
+                <View key={row.id} className="gap-2 rounded-3xl border border-stone-200 bg-white p-5">
+                  <View className="flex-row flex-wrap items-center justify-between gap-2">
+                    <Text className="font-medium text-slate-600">{categoryNames[row.category]}</Text>
+                    {latest.has(row.id) ? <VaccineBadge nextDueOn={row.next_due_on} /> :
+                      <Text className="text-xs font-bold uppercase text-slate-500">Previous dose</Text>}
+                  </View>
+                  <Text className="text-xl font-bold text-teal-950">{row.label}</Text>
+                  <Text className="text-base text-slate-700">Given {displayDay(row.administered_on)}</Text>
+                  <Text className="font-semibold text-slate-800">
+                    {row.next_due_on ? 'Next due ' + displayDay(row.next_due_on) : 'No due date recorded'}
+                  </Text>
+                  {!!(row.clinic || row.vet) && <Text className="text-slate-700">{[row.clinic, row.vet].filter(Boolean).join(' · ')}</Text>}
+                  {!!row.notes && <Text className="text-slate-600">{row.notes}</Text>}
+                  {!!row.sticker_path && <Text className="text-sm text-teal-800">Sticker attached</Text>}
+                  {!readOnly && (
+                    <View className="mt-1 flex-row justify-between border-t border-stone-100">
+                      <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => edit(row.id)}>
+                        <Text className="font-bold text-teal-800">Edit record</Text>
+                      </Pressable>
+                      <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => confirmDelete(row)}>
+                        <Text className="font-semibold text-red-700">Delete</Text>
+                      </Pressable>
+                    </View>
+                  )}
+                </View>
+              ))}
+              {show && <QuickPassModal pet={pet} onClose={() => setShow(false)} />}
+            </>
+          )}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

@@ -1,6 +1,9 @@
 import { createPet, deletePet, fetchPets, removeAvatar, updatePet, uploadAvatar } from '../lib/api/pets';
 
 const mockBucket = { upload: jest.fn(), remove: jest.fn() };
+jest.mock('../lib/api/records', () => ({
+  fetchRecords: async () => [{ sticker_path: 'owner/records/proof.enc' }, { sticker_path: null }],
+}));
 const mockQuery = {
   select: jest.fn().mockReturnThis(),
   insert: jest.fn().mockReturnThis(),
@@ -28,7 +31,7 @@ it('scopes reads, inserts, updates and deletes to the signed-in owner', async ()
   expect(await fetchPets('owner')).toEqual([]);
   await createPet('owner', input);
   await updatePet('owner', 'one', input);
-  await deletePet('owner', 'one');
+  expect(await deletePet('owner', 'one')).toEqual(['owner/records/proof.enc']);
   expect(mockQuery.insert).toHaveBeenCalledWith({ ...input, owner_id: 'owner' });
   expect(mockQuery.update).toHaveBeenCalledWith(input);
   expect(mockQuery.delete).toHaveBeenCalled();

@@ -8,11 +8,12 @@
     "userInterfaceStyle": "light",
     "plugins": [
       "expo-router",
+      "expo-secure-store",
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose a photo for your pet's public avatar.",
-          "cameraPermission": false,
+          "photosPermission": "Choose a pet avatar or a vaccine sticker for your pet’s passport.",
+          "cameraPermission": "Photograph a vaccine sticker for your pet’s passport.",
           "microphonePermission": false
         }
       ],

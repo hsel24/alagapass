@@ -23,7 +23,7 @@ export default function MyPetsScreen() {
   const stale = offline || status === 'failed';
 
   function confirmSignOut() {
-    Alert.alert('Sign out?', 'This removes your offline pet profiles from this device.', [
+    Alert.alert('Sign out?', 'This removes your offline profiles, passports and photos from this device.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Sign out', style: 'destructive', onPress: () => {
@@ -84,7 +84,8 @@ export default function MyPetsScreen() {
           </View>
         ) : null}
         renderItem={({ item }) => (
-          <PetCard pet={item} savedAt={savedAt} onEdit={readOnly || saving ? undefined : () =>
+          <PetCard pet={item} onOpen={() => router.push({ pathname: '/pet/[id]', params: { id: item.id } })}
+            onEdit={readOnly || saving ? undefined : () =>
             router.push({ pathname: '/pet/new', params: { id: item.id } })} />
         )}
       />

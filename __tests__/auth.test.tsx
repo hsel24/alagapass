@@ -6,10 +6,20 @@ import MyPetsScreen from '../app/(tabs)/index';
 import RadarScreen from '../app/(tabs)/radar';
 import RootLayout from '../app/_layout';
 import PetScreen from '../app/pet/new';
+import PassportScreen from '../app/pet/[id]';
+import RecordScreen from '../app/record/new';
 import * as pets from '../lib/api/pets';
+import * as records from '../lib/api/records';
 import { PetCache } from '../lib/cache';
 
 jest.mock('../global.css', () => ({}));
+const mockCamera = jest.fn();
+const mockGallery = jest.fn();
+jest.mock('expo-image-picker', () => ({
+  requestCameraPermissionsAsync: async () => ({ granted: true }),
+  launchCameraAsync: () => mockCamera(),
+  launchImageLibraryAsync: () => mockGallery(),
+}));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
@@ -37,6 +47,8 @@ const routes = {
   '(tabs)/index': MyPetsScreen,
   '(tabs)/radar': RadarScreen,
   'pet/new': PetScreen,
+  'pet/[id]': PassportScreen,
+  'record/new': RecordScreen,
 };
 
 it('protects the editor, handles confirmation and clears private data on account changes', async () => {
@@ -92,4 +104,40 @@ it('opens a restored account and saves a cat with the local breed default', asyn
   });
   fireEvent.press(screen.getByLabelText('Edit Ming'));
   expect(await screen.findByDisplayValue('Ming')).toBeVisible();
+});
+
+it('logs a record from the passport and shows the latest dose in Quick-Pass', async () => {
+  mockOnline = true;
+  jest.spyOn(pets, 'fetchPets').mockResolvedValue([{
+    name: 'Ming', id: 'pet-d', owner_id: 'owner-d', species: 'Cat', breed: 'Puspin',
+    created_at: new Date().toISOString(), avatar_path: null, birth_date: null,
+  }]);
+  jest.spyOn(records, 'fetchRecords').mockResolvedValue([]);
+  const insert = jest.spyOn(records, 'createRecord').mockImplementation(async (pet_id, values) => ({
+    ...values, id: 'record', pet_id, created_at: new Date().toISOString(),
+  }));
+  mockCamera.mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///sticker.jpg' }] });
+  mockGallery.mockResolvedValueOnce({ canceled: true });
+  renderRouter(routes);
+  await act(async () => emit('INITIAL_SESSION', { user: { id: 'owner-d' } }));
+  fireEvent.press(await screen.findByText('Passport'));
+  fireEvent.press(await screen.findByLabelText('Log Record'));
+  fireEvent.press(await screen.findByLabelText('Use 4-in-1 Feline'));
+  fireEvent.press(screen.getByLabelText('Camera'));
+  fireEvent.press(await screen.findByText('Remove sticker'));
+  await act(async () => fireEvent.press(screen.getByLabelText('Gallery')));
+  expect(mockGallery).toHaveBeenCalled();
+  fireEvent.changeText(screen.getByLabelText('Administered'), '2026-01-02');
+  fireEvent.changeText(screen.getByLabelText('Next due (optional)'), '2026-01-01');
+  fireEvent.press(screen.getByLabelText('Save record'));
+  expect(await screen.findByText(/Next due must/)).toBeVisible();
+  expect(insert).not.toHaveBeenCalled();
+  fireEvent.changeText(screen.getByLabelText('Next due (optional)'), '2099-01-02');
+  fireEvent.press(screen.getByLabelText('Save record'));
+  expect(await screen.findByText('ACTIVE')).toBeVisible();
+  expect(insert).toHaveBeenCalledWith('pet-d', expect.objectContaining({
+    category: 'vaccine', label: '4-in-1 Feline', next_due_on: '2099-01-02',
+  }));
+  fireEvent.press(screen.getByLabelText('Show Guard / Groomer Pass'));
+  expect(await screen.findByText('Quick-Pass')).toBeVisible();
 });

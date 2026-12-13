@@ -14,12 +14,12 @@
 
 - Group records by pet, newest first. Capture category, label, administration date, optional clinic, next due date and notes. Support corrections and deletion online.
 - Track Anti-Rabies, 5-in-1 and 8-in-1 vaccines separately from Bravecto and NexGard preventives. Display the latest entry per label in the due list, keeping older entries in history.
-- Compare dates against the Manila calendar. Flag dates before today as overdue, today through 30 days ahead as due soon, later dates as upcoming and absent dates as unknown. These are reminder labels only.
+- Compare dates against the Manila calendar. Flag dates before today as overdue, today through 14 days ahead as due soon, later dates as active and absent dates as unknown. These are reminder labels only.
 - Refresh the local snapshot after a successful read or write. With no signal, show the last saved data, refresh time and read-only state. If nothing was saved, explain how to load a passport online.
 
 ### Guard/Groomer Quick-Pass
 
-Open in one tap from the selected passport. Show pet identity, latest vaccine labels, administration and recorded next-due dates, and snapshot time. Label the history owner-entered. Hide owner contact, notes, other pets and preventives. Offer an obvious close control. Venues may require original records or their own pass.
+Open in one tap from the selected passport. Show pet identity, latest vaccine labels, administration and recorded next-due dates, and snapshot time. Label the history owner-entered. Hide owner contact, notes, other pets and preventives. Show an attached vaccine sticker only on request. Prompt owners to crop out private details before saving. Offer an obvious close control. Venues may require original records or their own pass.
 
 **Acceptance** — Sync two pets, restart in airplane mode and open the correct pass within ten seconds in a usability test. Verify that an older dose cannot override a newer dose, a missing date stays unknown and no private fields appear.
 

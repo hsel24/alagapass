@@ -1,6 +1,6 @@
 # Architecture decision record
 
-All four decisions are accepted for v1.0. Record a superseding decision if a constraint changes.
+These decisions are accepted for v1.0. Record a superseding decision if a constraint changes.
 
 ## ADR-001 — Expo + NativeWind
 
@@ -33,3 +33,11 @@ All four decisions are accepted for v1.0. Record a superseding decision if a con
 **Decision.** On explicit user action, encode the destination as latitude, longitude in [Waze](https://developers.google.com/waze/deeplinks) or [Google Maps](https://developers.google.com/maps/documentation/urls/get-started) HTTPS links. Pass only the destination. Use the system URL handler and keep the address visible for copying.
 
 **Consequence.** External apps handle routing and traffic. Test with and without each app installed, and provide a fallback when URL opening fails.
+
+## ADR-005 — Encrypted vaccine stickers and offline proof
+
+**Context.** The public bucket in ADR-002 permits downloads by URL. A sticker can contain private information and must remain viewable after a sync without connectivity.
+
+**Decision.** Migration 0002 extends the bucket to accept encrypted files in `<user-id>/records/`. Encode the selected crop as JPEG and encrypt it with a new AES-256-GCM key before upload. Store the key with the owner-restricted health record. On device, keep ciphertext in the account's per-pet document folder and the key in SecureStore. AsyncStorage holds a versioned summary without keys, photos, notes, clinic or vet details. Clear account data on logout and prune removed pets and records.
+
+**Consequence.** Anyone with the link can download the ciphertext. The database and authenticated owner have access to the decryption key. Never put plaintext sticker files in the bucket. Owners must crop out private details because a person viewing Quick-Pass can inspect a vaccine photo. An incomplete media sync requires another online refresh.

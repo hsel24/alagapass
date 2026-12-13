@@ -84,7 +84,7 @@ it('persists confirmed changes and removes a deleted pet from offline reads', as
   jest.mocked(api.fetchPets).mockResolvedValueOnce([]);
   jest.mocked(api.createPet).mockResolvedValueOnce(pet);
   jest.mocked(api.updatePet).mockResolvedValueOnce({ ...pet, name: 'Sol' });
-  jest.mocked(api.deletePet).mockResolvedValueOnce(undefined);
+  jest.mocked(api.deletePet).mockResolvedValueOnce([]);
   const { result } = mount(cache);
   await waitFor(() => expect(result.current.readOnly).toBe(false));
   await act(async () => result.current.savePet(undefined, input));
