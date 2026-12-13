@@ -8,6 +8,9 @@ import { Alert } from '../../lib/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '../../components/Avatar';
+import { CareSummary } from '../../components/CareSummary';
+import { WellnessTracker } from '../../components/WellnessTracker';
+import { useAuth } from '../../lib/auth';
 import { QuickPassModal } from '../../components/QuickPassModal';
 import { VaccineBadge } from '../../components/VaccineBadge';
 import { Button, Skeleton, cardShadow, pageWidth, useDesktopWeb } from '../../components/ui';
@@ -21,6 +24,7 @@ export default function PassportScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const desktop = useDesktopWeb();
   const router = useRouter();
+  const { account } = useAuth();
   const { status: petsStatus } = usePets();
   const { pet, passport, snapshot, status, warning, offline, readOnly, retry, caching } = usePassport(id);
   const [show, setShow] = useState(false);
@@ -76,8 +80,10 @@ export default function PassportScreen() {
                     {!!warning && <Text className="text-amber-900">{warning}</Text>}
                     {(stale || !!warning) && <Button label="Refresh" secondary onPress={retry} />}
                   </View>
+                  {snapshot && <CareSummary records={snapshot.records} stale={stale} />}
                 </View>
                 <View className="gap-4" style={{ flex: desktop ? 1 : undefined }}>
+                  {account && <WellnessTracker key={account.userId + pet.id} cache={account} petId={pet.id} />}
                   <View className="flex-row flex-wrap items-center justify-between gap-2">
                     <Text className="text-2xl font-bold text-teal-950">Timeline</Text>
                     <Button icon={<Plus size={18} color="white" />} label="Log Record" disabled={readOnly} onPress={() => edit()} />

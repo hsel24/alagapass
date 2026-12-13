@@ -55,3 +55,11 @@ These decisions are accepted for v1.0. Record a superseding decision if a constr
 **Decision.** Publish a single Expo Router SPA over HTTPS using the [Vercel deployment guide](DEPLOYMENT.md). Serve existing files first and fall back to the app shell for route requests. Keep access checks in Supabase RLS and use protected routes for navigation.
 
 **Offline behavior.** Web uses the same account-scoped summaries as mobile. Browser IndexedDB stores encrypted stickers with non-extractable, decrypt-only Web Crypto keys per owner and pet. Sign-out and record removal purge this cache. Scripts running on the same origin can use these keys, so use a trusted origin and sign out on shared devices. Public avatars rely on the browser cache. Offline reading assumes the tab has loaded online. A service worker is outside this release.
+
+## ADR-008 — Private weight and expense history
+
+**Decision.** Store a dated weight or care expense in `pet_wellness` under the owning pet. Use integer grams and centavos. Show kg and PHP, compare the two latest weigh-ins and total the current Manila calendar month and all time per pet. Corrections require deleting and re-logging. Only the owner can read, insert or delete. Deleting the pet removes its logs.
+
+**Offline behavior.** Fetch on the private pet screen. Store a versioned snapshot per account and pet without free-text notes. Cached dates, weights, categories and amounts are readable in local device storage. Show the sync time on failure, require a connection for writes and purge on sign-out or pet removal. Quick-Pass never receives wellness data.
+
+**Alerts.** Use the latest passport entry per care label and its recorded next due date. Count today through day 14 as due soon in Manila. Leave undated care unclassified. This is an in-app summary with no scheduled notifications.

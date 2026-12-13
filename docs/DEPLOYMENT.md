@@ -6,6 +6,7 @@
    - `0001_init_alagapass.sql` creates the schema, policies, directory and media bucket.
    - `0002_vaccine_passport.sql` adds passport fields and encrypted sticker support.
    - `0003_radar_details.sql` adds fees and venue rules and replaces the nearby places RPC.
+   - `0004_furparent_wellness.sql` adds owner-only weight and PHP expense logs. Apply before releasing the tracker and run `supabase/tests/database/wellness.test.sql` in a disposable test database with pgTAP.
 2. Enable email/password sign-in. Set the Auth Site URL to the production HTTPS origin and allow only intended redirect URLs. Allow the production HTTPS origin followed by `/login` and the installed app callback `alagapass://login` in Auth URL Configuration. Keep the implicit email links with their redirect intact. Test email confirmation, resend and password reset with a test account on web and an installed build. Check [RLS](https://supabase.com/docs/guides/database/secure-data) with two accounts and verify demo listings with the branches before public launch.
 
 ## Build and publish

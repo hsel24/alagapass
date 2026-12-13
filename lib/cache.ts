@@ -1,9 +1,26 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { HealthRecord, Pet } from '../types/database';
+import { expenseCategories, type HealthRecord, type Pet, type WellnessEntry } from '../types/database';
 import { presets, validDay } from './passport';
 import { directoryPlace, type PlaceSnapshot } from './radar';
 import { clearMedia } from './recordMedia';
+
+export type WellnessSnapshot = { savedAt: string; entries: WellnessEntry[] };
+
+function validUnits(value: unknown) {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 2147483647;
+}
+
+function isSavedEntry(value: unknown, petId: string): value is WellnessEntry {
+  if (!value || typeof value !== 'object') return false;
+  const row = value as Record<string, unknown>;
+  if (row.pet_id !== petId || typeof row.id !== 'string' || !row.id ||
+      typeof row.created_at !== 'string' || !Number.isFinite(Date.parse(row.created_at)) ||
+      typeof row.logged_on !== 'string' || !validDay(row.logged_on) || row.note !== null) return false;
+  if (row.kind === 'weight') return validUnits(row.weight_g) && row.amount_centavos === null && row.category === null;
+  return row.kind === 'expense' && row.weight_g === null && validUnits(row.amount_centavos) &&
+    expenseCategories.some(category => row.category === category);
+}
 
 export type RecordSnapshot = { savedAt: string; records: HealthRecord[] };
 
@@ -117,6 +134,35 @@ export class PetCache {
     return this.enqueue(() => AsyncStorage.setItem(this.placesKey, raw));
   }
 
+  private get wellnessPrefix() {
+    return '@alagapass/wellness/v1/' + this.userId + '/';
+  }
+
+  async readWellness(petId: string): Promise<WellnessSnapshot | null> {
+    try {
+      const raw = await AsyncStorage.getItem(this.wellnessPrefix + petId);
+      if (this.retired || !raw) return null;
+      const data: unknown = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return null;
+      const value = data as Record<string, unknown>;
+      if (value.version !== 1 || value.userId !== this.userId || value.petId !== petId ||
+        typeof value.savedAt !== 'string' || !Number.isFinite(Date.parse(value.savedAt)) ||
+        !Array.isArray(value.entries) || !value.entries.every(row => isSavedEntry(row, petId))) return null;
+      return { savedAt: value.savedAt, entries: value.entries };
+    } catch {
+      return null;
+    }
+  }
+
+  writeWellness(petId: string, snapshot: WellnessSnapshot) {
+    // Only non-text measurements and predefined categories belong in the offline log.
+    const entries = snapshot.entries.map(({ id, pet_id, kind, logged_on, created_at, weight_g, category, amount_centavos }) =>
+      ({ id, pet_id, kind, logged_on, created_at, weight_g, category, amount_centavos, note: null }));
+    if (!entries.every(row => isSavedEntry(row, petId))) return Promise.reject(new Error('Invalid wellness snapshot'));
+    const raw = JSON.stringify({ version: 1, userId: this.userId, petId, savedAt: snapshot.savedAt, entries });
+    return this.enqueue(() => AsyncStorage.setItem(this.wellnessPrefix + petId, raw));
+  }
+
   private get recordPrefix() {
     return '@alagapass/records/v1/' + this.userId + '/';
   }
@@ -153,11 +199,12 @@ export class PetCache {
   pruneRecords(petIds: string[]) {
     return this.enqueue(async () => {
       for (const key of await AsyncStorage.getAllKeys()) {
-        if (!key.startsWith(this.recordPrefix)) continue;
-        const id = key.slice(this.recordPrefix.length);
+        const prefix = [this.recordPrefix, this.wellnessPrefix].find(value => key.startsWith(value));
+        if (!prefix) continue;
+        const id = key.slice(prefix.length);
         if (!petIds.includes(id)) {
           await AsyncStorage.removeItem(key);
-          await clearMedia(this.userId, id);
+          if (prefix === this.recordPrefix) await clearMedia(this.userId, id);
         }
       }
     });
@@ -168,7 +215,8 @@ export class PetCache {
     return this.pending.catch(() => {}).then(async () => {
       await AsyncStorage.removeItem(this.key);
       await AsyncStorage.removeItem(this.placesKey);
-      const keys = (await AsyncStorage.getAllKeys()).filter(key => key.startsWith(this.recordPrefix));
+      const keys = (await AsyncStorage.getAllKeys()).filter(key =>
+        key.startsWith(this.recordPrefix) || key.startsWith(this.wellnessPrefix));
       if (keys.length) await AsyncStorage.multiRemove(keys);
       await clearMedia(this.userId);
     });
