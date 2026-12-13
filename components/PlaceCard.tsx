@@ -8,6 +8,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { openDialer, openDirections, type MapsApp } from '../lib/directions';
 import type { NearbyPetPlace } from '../types/database';
+import { cardShadow } from './ui';
 
 const pesos = new Intl.NumberFormat('en-PH', {
   style: 'currency', currency: 'PHP', minimumFractionDigits: 0, maximumFractionDigits: 2,
@@ -77,7 +78,7 @@ export function PlaceCard({ place }: { place: NearbyPetPlace }) {
   }
 
   return (
-    <View className="mb-4 flex-1 gap-3 rounded-3xl border border-stone-200 bg-white p-5">
+    <View style={cardShadow} className="ap-card mb-4 flex-1 gap-3 rounded-3xl border border-teal-900/10 bg-white p-5 lg:p-6">
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1 gap-1">
           <Text className="text-sm font-semibold text-teal-800">{category(place)}</Text>

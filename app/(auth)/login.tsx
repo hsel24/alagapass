@@ -7,7 +7,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View, useW
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PetIllustration } from '../../components/Welcome';
-import { Brand, Button, Choice, Field } from '../../components/ui';
+import { Brand, Button, Choice, Field, cardShadow } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { changePassword, requestEmail } from '../../lib/recovery';
 
@@ -87,16 +87,23 @@ export default function LoginScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fffdf8' }}>
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
-          <View className="w-full self-center px-5 py-6" style={{ maxWidth: wide ? 1060 : 540 }}>
+        <ScrollView className="ap-sunrise" keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+          <View className="ap-reveal w-full self-center px-5 py-6" style={{ maxWidth: wide ? 1060 : 540 }}>
             <Pressable accessibilityRole="button" accessibilityLabel="Back to home" disabled={busy}
               className="mb-5 min-h-12 flex-row items-center gap-3 self-start active:opacity-60"
               onPress={() => { dismiss(); router.replace('/'); }}>
               <ArrowLeft color="#115e59" size={20} /><Brand />
             </Pressable>
             <View style={{ flexDirection: wide ? 'row' : 'column', alignItems: 'center', gap: 48 }}>
-              {wide && <View className="flex-1"><PetIllustration /></View>}
-              <View className="w-full max-w-lg gap-4 rounded-3xl border border-stone-200 bg-white p-5 sm:p-8">
+              {wide && (
+                <View className="flex-1 items-center gap-6">
+                  <PetIllustration />
+                  <Text className="max-w-sm text-center text-2xl font-extrabold tracking-tight text-teal-950">
+                    From the clinic to the mall, take their records with you.
+                  </Text>
+                </View>
+              )}
+              <View style={cardShadow} className="w-full max-w-lg gap-4 rounded-3xl border border-teal-900/10 bg-white p-5 sm:p-8">
                 <View className="gap-2">
                   <Text accessibilityRole="header" className="text-3xl font-bold tracking-tight text-teal-950 sm:text-4xl">
                     {reset ? 'Set a new password' : signup ? 'Create your account' : 'Welcome back'}

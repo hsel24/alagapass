@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 
+import { DesktopHeader } from '../components/DesktopHeader';
 import { Skeleton } from '../components/ui';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { PetsProvider } from '../lib/pets';
@@ -43,7 +44,12 @@ function Routes() {
   if (!account) return stack;
   return (
     <PetsProvider key={account.userId} cache={account}>
-      <PassportProvider cache={account}>{stack}</PassportProvider>
+      <PassportProvider cache={account}>
+        <View className="flex-1">
+          <DesktopHeader />
+          {stack}
+        </View>
+      </PassportProvider>
     </PetsProvider>
   );
 }

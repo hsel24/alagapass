@@ -91,8 +91,8 @@ function RecordForm({ petId, existing, close }: { petId: string; existing?: Heal
 
   return (
     <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <View className="w-full max-w-xl self-center gap-5 px-5 py-5">
+      <ScrollView className="ap-canvas" keyboardShouldPersistTaps="handled">
+        <View className="w-full max-w-xl ap-reveal self-center gap-5 px-5 py-5">
           <View className="flex-row items-center justify-between">
             <View className="flex-1">
               <Text accessibilityRole="header" className="text-3xl font-bold text-teal-950">{existing ? 'Edit record' : 'Log Record'}</Text>
@@ -137,7 +137,7 @@ function RecordForm({ petId, existing, close }: { petId: string; existing?: Heal
           <Field label="Clinic (optional)" value={clinic} onChangeText={setClinic} editable={!disabled} />
           <Field label="Vet (optional)" value={vet} onChangeText={setVet} editable={!disabled} />
           <Field label="Private notes (optional)" value={notes} onChangeText={setNotes} editable={!disabled} multiline />
-          <View className="gap-3 rounded-2xl bg-white p-4">
+          <View className="gap-3 rounded-2xl border border-teal-900/10 bg-white p-4">
             <Text className="font-bold text-teal-950">Sticker photo (optional)</Text>
             <Text className="leading-5 text-slate-700">Crop to the sticker only. Anyone viewing your pass can open the vaccine photo. Keep personal details out of the frame.</Text>
             {photo && <Image source={{ uri: photo.uri }} className="h-48 w-full rounded-xl" resizeMode="contain" />}

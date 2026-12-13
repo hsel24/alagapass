@@ -2,31 +2,26 @@ import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
 import { useFonts } from 'expo-font';
 import { useRouter } from 'expo-router';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
-import BookHeart from 'lucide-react-native/icons/book-heart';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import IdCard from 'lucide-react-native/icons/id-card';
 import MapPinned from 'lucide-react-native/icons/map-pinned';
 import Sun from 'lucide-react-native/icons/sun';
 import { useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import { Brand } from './ui';
-
-const features = [
-  { title: 'Instant Quick-Pass', Icon: IdCard, tint: '#dff5ed', ink: '#087763',
-    detail: 'Show your pet’s vaccine summary and stickers to a guard or groomer in seconds.' },
-  { title: 'Offline vaccine passport', Icon: BookHeart, tint: '#fff0d5', ink: '#a55a0d',
-    detail: 'Check saved records and upcoming boosters, even when mobile data drops.' },
-  { title: 'Vet & spot radar', Icon: MapPinned, tint: '#eee9ff', ink: '#6847aa',
-    detail: 'Find Metro Manila vets and pet-friendly spots. See fees in ₱ and GCash options where listed.' },
-];
+import { FeaturePreview } from './FeaturePreview';
+import { Brand, cardShadow, pageWidth } from './ui';
 
 const steps = [
-  ['Add your pet', 'Create a profile with a name, breed and optional photo.'],
-  ['Log a vaccine', 'Copy the dates from your vet’s card and add a photo of the sticker.'],
-  ['Show your pass', 'Open Show Pass at the gate and tap a sticker to share proof.'],
+  { title: 'After the vet visit', Icon: CalendarDays, tint: '#fff0d5', ink: '#92400e',
+    detail: 'Add your pet, copy the next due date from the clinic card and snap a photo of the sticker.' },
+  { title: 'Before a mall trip', Icon: IdCard, tint: '#dff5ed', ink: '#0f766e',
+    detail: 'Sync at home. Check for “Saved offline” beside your sticker, then open Quick-Pass at the gate.' },
+  { title: 'When plans change', Icon: MapPinned, tint: '#eee9ff', ink: '#6847aa',
+    detail: 'Look up a nearby clinic in Radar. Call to confirm they can see your pet before you leave.' },
 ];
 
 const questions = [
@@ -61,22 +56,26 @@ export function Welcome() {
     fontSize: size, lineHeight: size * 1.1, letterSpacing: -size * 0.04,
     ...(loaded ? { fontFamily: 'Nunito_900Black' } : { fontWeight: '900' as const }),
   };
+  function scrollTo(label: string) {
+    const reduced = Platform.OS === 'web' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    scroll.current?.scrollTo({ y: positions.current[label] ?? 0, animated: !reduced });
+  }
   const start = (label: string) => (
     <Pressable accessibilityRole="button" onPress={signup}
-      className="min-h-14 flex-row items-center justify-center gap-3 rounded-full bg-teal-700 px-5 active:bg-teal-900">
+      style={cardShadow} className="min-h-14 flex-row items-center justify-center gap-3 rounded-full bg-teal-700 px-5 active:bg-teal-900">
       <Text className="text-base font-bold text-white">{label}</Text>
       <ArrowRight size={20} color="white" />
     </Pressable>
   );
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fffdf8' }}>
-      <View className="border-b border-stone-200">
-        <View className="w-full flex-row items-center justify-between self-center px-5 py-4" style={{ maxWidth: 1200 }}>
+      <View className="border-b border-teal-900/10 bg-white">
+        <View className="w-full flex-row items-center justify-between self-center px-5 py-4" style={{ maxWidth: pageWidth }}>
           <Brand />
           {wide && <View className="flex-row gap-8">
             {['Features', 'How it works', 'FAQ'].map(label => (
               <Pressable key={label} accessibilityRole="button" className="min-h-11 justify-center active:opacity-60"
-                onPress={() => scroll.current?.scrollTo({ y: positions.current[label], animated: true })}>
+                onPress={() => scrollTo(label)}>
                 <Text className="text-base font-semibold text-teal-950 hover:text-teal-700">{label}</Text>
               </Pressable>
             ))}
@@ -91,9 +90,9 @@ export function Welcome() {
           </View>
         </View>
       </View>
-      <ScrollView ref={scroll}>
-        <View className="w-full self-center px-5 pb-12" style={{ maxWidth: 1200 }}>
-          <View style={{ flexDirection: wide ? 'row' : 'column', paddingTop: wide ? 54 : 32, alignItems: 'center' }}>
+      <ScrollView ref={scroll} className="ap-sunrise">
+        <View className="w-full self-center px-5 pb-12" style={{ maxWidth: pageWidth }}>
+          <View className="ap-reveal" style={{ flexDirection: wide ? 'row' : 'column', paddingTop: wide ? 44 : 28, alignItems: 'center' }}>
             <View style={{ width: wide ? '48%' : '100%', alignItems: wide ? 'flex-start' : 'center' }}>
               <View className="mb-4 flex-row items-center gap-2 rounded-full bg-amber-100 px-3 py-1.5">
                 <Sun color="#b6600b" fill="#fbbf24" size={17} />
@@ -113,51 +112,56 @@ export function Welcome() {
               </Text>
               <View className="flex-row flex-wrap justify-center gap-3">
                 {start('Get Started')}
-                <Pressable accessibilityRole="button" onPress={signin}
-                  className="min-h-14 justify-center rounded-full border border-teal-700 bg-white px-5 active:bg-teal-50">
-                  <Text className="text-base font-bold text-teal-800">Sign In</Text>
+                <Pressable accessibilityRole="button" onPress={() => scrollTo('Features')}
+                  className="min-h-14 justify-center rounded-full border border-teal-700 bg-white px-4 active:bg-teal-50">
+                  <Text className="text-base font-bold text-teal-800">Preview</Text>
                 </Pressable>
               </View>
             </View>
-            <View style={{ width: wide ? '52%' : '100%', maxWidth: wide ? 640 : 480, marginTop: wide ? 0 : 22 }}>
+            <View className="ap-float" style={{ width: wide ? '52%' : '100%', maxWidth: wide ? 640 : 480, marginTop: wide ? 0 : 22 }}>
               <PetIllustration />
             </View>
           </View>
-          <View onLayout={event => { positions.current['Features'] = event.nativeEvent.layout.y; }} className="gap-4" style={{ paddingTop: wide ? 58 : 24, flexDirection: small ? 'column' : 'row' }}>
-            {features.map(({ title, detail, Icon, tint, ink }) => (
-              <View key={title} className="gap-2 rounded-3xl" style={{ backgroundColor: tint, padding: wide ? 26 : 19, flex: small ? undefined : 1 }}>
-                <View className="mb-2 self-start rounded-2xl bg-white p-3"><Icon color={ink} size={28} /></View>
-                <Text accessibilityRole="header" className="text-xl font-extrabold tracking-tight text-teal-950">{title}</Text>
-                <Text className="text-base leading-6 text-slate-700">{detail}</Text>
-              </View>
-            ))}
+          <View onLayout={event => { positions.current.Features = event.nativeEvent.layout.y; }}
+            style={{ paddingTop: wide ? 52 : 30 }}>
+            <FeaturePreview />
           </View>
-          <View onLayout={event => { positions.current['How it works'] = event.nativeEvent.layout.y; }} className="gap-6 py-14">
-            <Text accessibilityRole="header" className="text-center text-3xl font-extrabold tracking-tight text-teal-950">How it works</Text>
-            <View className="gap-6" style={{ flexDirection: small ? 'column' : 'row' }}>
-              {steps.map(([title, detail], index) => (
-                <View key={title} className="items-center gap-2 px-4" style={{ flex: small ? undefined : 1 }}>
-                  <Text className="rounded-full bg-teal-100 px-4 py-2 text-lg font-bold text-teal-900">{index + 1}</Text>
-                  <Text className="text-lg font-bold text-teal-950">{title}</Text>
-                  <Text className="text-center text-base leading-6 text-slate-600">{detail}</Text>
+          <View onLayout={event => { positions.current['How it works'] = event.nativeEvent.layout.y; }} className="gap-6 py-12">
+            <Text accessibilityRole="header" className="text-3xl font-extrabold tracking-tight text-teal-950">How it works</Text>
+            <View className="gap-4" style={{ flexDirection: small ? 'column' : 'row' }}>
+              {steps.map(({ title, detail, Icon, tint, ink }) => (
+                <View key={title} className="ap-card gap-3 rounded-3xl border border-stone-200 bg-white p-5"
+                  style={[cardShadow, { flex: small ? undefined : 1 }]}>
+                  <View className="self-start rounded-2xl p-3" style={{ backgroundColor: tint }}>
+                    <Icon size={26} color={ink} />
+                  </View>
+                  <Text className="text-xl font-extrabold tracking-tight text-teal-950">{title}</Text>
+                  <Text className="text-base leading-6 text-slate-600">{detail}</Text>
                 </View>
               ))}
             </View>
           </View>
-          <View onLayout={event => { positions.current['FAQ'] = event.nativeEvent.layout.y; }} className="w-full max-w-3xl self-center border-t border-stone-200 py-8">
-            <Text accessibilityRole="header" className="mb-4 text-center text-3xl font-extrabold tracking-tight text-teal-950">Frequently asked questions</Text>
-            {questions.map(([title, detail], index) => (
-              <View key={title} className="border-b border-stone-200">
-                <Pressable accessibilityRole="button" accessibilityState={{ expanded: expanded === index }}
-                  onPress={() => setExpanded(expanded === index ? null : index)} className="flex-row items-center gap-4 py-5 active:opacity-70">
-                  <Text className="flex-1 text-lg font-bold text-teal-950">{title}</Text>
-                  <ChevronDown color="#115e59" style={{ transform: [{ rotate: expanded === index ? '180deg' : '0deg' }] }} />
-                </Pressable>
-                {expanded === index && <Text className="pb-5 text-base leading-6 text-slate-600">{detail}</Text>}
-              </View>
-            ))}
+          <View onLayout={event => { positions.current.FAQ = event.nativeEvent.layout.y; }}
+            className="gap-6 border-t border-stone-200 py-8" style={{ flexDirection: wide ? 'row' : 'column' }}>
+            <Text accessibilityRole="header" style={{ width: wide ? '35%' : '100%' }}
+              className="text-3xl font-extrabold tracking-tight text-teal-950">Frequently asked questions</Text>
+            <View style={{ flex: wide ? 1 : undefined }}>
+              {questions.map(([title, detail], index) => (
+                <View key={title} className="border-b border-stone-200">
+                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: expanded === index }}
+                    onPress={() => setExpanded(expanded === index ? null : index)} className="flex-row items-center gap-4 py-5 active:opacity-70">
+                    <Text className="flex-1 text-lg font-bold text-teal-950">{title}</Text>
+                    <ChevronDown color="#115e59" style={{ transform: [{ rotate: expanded === index ? '180deg' : '0deg' }] }} />
+                  </Pressable>
+                  {expanded === index && <Text className="ap-reveal pb-5 text-base leading-6 text-slate-600">{detail}</Text>}
+                </View>
+              ))}
+            </View>
           </View>
-          <View className="items-center">{start('Create your account')}</View>
+          <View className="flex-row flex-wrap items-center justify-between gap-5 rounded-3xl bg-teal-950 p-6 sm:p-9">
+            <Text className="text-2xl font-extrabold text-white">Ready for your first passport?</Text>
+            {start('Create your account')}
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>

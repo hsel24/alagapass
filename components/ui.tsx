@@ -1,6 +1,19 @@
 import PawPrint from 'lucide-react-native/icons/paw-print';
 import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
+
+export const cardShadow = Platform.select({
+  web: { boxShadow: '0 2px 4px rgba(19,78,74,.04), 0 10px 28px rgba(19,78,74,.07)' },
+  ios: { shadowColor: '#134e4a', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8 },
+  default: { elevation: 3, shadowColor: '#134e4a' },
+});
+
+export const pageWidth = 1200;
+
+export function useDesktopWeb() {
+  const { width } = useWindowDimensions();
+  return Platform.OS === 'web' && width >= 1024;
+}
 
 export function Brand() {
   return (
@@ -23,8 +36,8 @@ export function Button({ label, onPress, disabled, busy, icon, secondary }: {
 }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled || busy}
-      onPress={onPress}
-      className={`min-h-12 flex-row items-center justify-center gap-2 rounded-2xl px-4 py-3 active:opacity-75 hover:opacity-90 ${secondary ? 'bg-teal-50' : 'bg-teal-700'} ${disabled || busy ? 'opacity-50' : ''}`}>
+      onPress={onPress} style={!secondary && !disabled && !busy && cardShadow}
+      className={`min-h-12 flex-row items-center justify-center gap-2 rounded-2xl px-4 py-3 active:opacity-75 hover:opacity-95 ${secondary ? 'bg-teal-50' : 'bg-teal-700'} ${disabled || busy ? 'opacity-50' : ''}`}>
       {busy ? <ActivityIndicator color={secondary ? '#115e59' : '#fff'} /> : icon}
       <Text className={`text-base font-bold ${secondary ? 'text-teal-800' : 'text-white'}`}>{label}</Text>
     </Pressable>
@@ -78,12 +91,13 @@ export function Skeleton({ label }: { label: string }) {
 export function useCardGrid(multiple = true) {
   const { width } = useWindowDimensions();
   const wide = multiple && width >= 860;
+  const desktop = useDesktopWeb();
   return {
     numColumns: wide ? 2 : 1,
     columnWrapperStyle: wide ? { justifyContent: 'space-between' as const } : undefined,
     contentContainerStyle: {
-      padding: 20, paddingBottom: 36, width: '100%' as const,
-      maxWidth: wide ? 1080 : 680, alignSelf: 'center' as const,
+      padding: 20, paddingTop: desktop ? 32 : 20, paddingBottom: 36, width: '100%' as const,
+      maxWidth: wide || desktop ? pageWidth : 680, alignSelf: 'center' as const,
     },
     cellStyle: { width: wide ? '49%' as const : '100%' as const },
   };

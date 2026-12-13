@@ -18,3 +18,43 @@ input:focus-visible, textarea:focus-visible {
 [role="button"]:active, [role="link"]:active {
   opacity: 0.78;
 }
+
+/* Web-only decoration. Layout and visibility never depend on animation. */
+@media screen {
+  .ap-sunrise {
+    background-image: radial-gradient(ellipse 55% 600px at 82% 5%, #dcf8ed 0%, transparent 96%),
+      radial-gradient(ellipse 48% 510px at 0 8%, #fff2d6 0%, transparent 95%);
+  }
+  .ap-canvas {
+    background-image: linear-gradient(155deg, #e1f6ef 0%, #fafaf9 48%, #fff8eb 100%);
+  }
+}
+
+@keyframes ap-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ap-drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-reveal { animation: ap-enter 350ms ease-out; }
+  .ap-float { animation: ap-drift 4s ease-in-out 350ms; }
+  .ap-preview { transition: background-color 250ms ease; }
+  .ap-card, [role="button"], [role="link"], [role="tab"] {
+    transition: translate 160ms ease, scale 110ms ease, box-shadow 180ms ease, background-color 160ms ease,
+      border-color 160ms ease, opacity 160ms ease, filter 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ap-card:hover { box-shadow: 0 12px 30px rgba(19, 78, 74, 0.12) !important; }
+    [role="button"]:not([aria-disabled="true"]):hover, [role="link"]:hover {
+      translate: 0 -2px;
+    }
+  }
+  [role="button"]:not([aria-disabled="true"]):active, [role="link"]:active {
+    translate: 0 0;
+    scale: .98;
+  }
+}

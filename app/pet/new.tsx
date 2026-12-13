@@ -104,8 +104,8 @@ function PetForm({ pet, close }: { pet?: Pet; close: () => void }) {
 
   return (
     <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <View className="w-full max-w-lg self-center gap-5 px-6 py-5">
+      <ScrollView className="ap-canvas" keyboardShouldPersistTaps="handled">
+        <View className="w-full max-w-lg ap-reveal self-center gap-5 px-6 py-5">
           <View className="flex-row items-center justify-between">
             <Text accessibilityRole="header" className="text-3xl font-bold tracking-tight text-teal-950">
               {pet ? 'Edit pet' : 'Add pet'}
@@ -116,7 +116,7 @@ function PetForm({ pet, close }: { pet?: Pet; close: () => void }) {
             </Pressable>
           </View>
           {readOnly && <Text className="text-amber-900">Read only. Reconnect and refresh your pets to make changes.</Text>}
-          <View className="gap-3 rounded-3xl bg-teal-50 p-4">
+          <View className="gap-3 rounded-3xl border border-teal-900/10 bg-teal-50 p-4">
             <View className="flex-row items-center gap-4">
               <Avatar species={species} uri={photo?.uri ?? (path ? avatarUrl(path) : undefined)} />
               <View className="flex-1">

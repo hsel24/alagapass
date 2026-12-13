@@ -9,7 +9,7 @@ import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View } from 'r
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlaceCard } from '../../components/PlaceCard';
-import { Button, Skeleton, useCardGrid } from '../../components/ui';
+import { Button, Skeleton, cardShadow, useCardGrid, useDesktopWeb } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import type { PetCache } from '../../lib/cache';
 import { displaySync } from '../../lib/passport';
@@ -36,20 +36,21 @@ function Radar({ cache }: { cache: PetCache }) {
   const filtered = filter !== 'All' || !!query.trim();
   const nextRadius = radii.find(value => value > radius);
 
+  const desktop = useDesktopWeb();
   const { cellStyle, ...grid } = useCardGrid();
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#fafaf9' }}>
-      <FlatList key={grid.numColumns} {...grid}
+      <FlatList className="ap-canvas" key={grid.numColumns} {...grid}
         data={matches} keyExtractor={item => item.id}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         onRefresh={refresh} refreshing={loading && !!savedAt}
         ListHeaderComponent={
-          <View className="mb-4 gap-4">
-            <Text accessibilityRole="header" className="text-3xl font-bold tracking-tight text-teal-950">
+          <View className="ap-reveal mb-4 gap-4">
+            <Text accessibilityRole="header" className="text-3xl font-extrabold tracking-tight text-teal-950 lg:text-4xl">
               Vet &amp; Spot Radar
             </Text>
-            <View className="gap-3 rounded-3xl bg-teal-950 p-4">
+            <View style={cardShadow} className="gap-3 rounded-3xl bg-teal-950 p-4 lg:p-6">
               <View className="flex-row flex-wrap items-center justify-between gap-2">
                 <Pressable accessibilityRole="button" accessibilityLabel={`Search area, ${center.label}`}
                   accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)}
@@ -78,22 +79,24 @@ function Radar({ cache }: { cache: PetCache }) {
                   ))}
                 </View>
               )}
-              <View className="flex-row items-center gap-2 rounded-2xl bg-white px-3">
-                <Search size={18} color="#64748b" />
-                <TextInput accessibilityLabel="Search places" placeholder="Search name or address" value={query}
-                  onChangeText={setQuery} autoCorrect={false} returnKeyType="search" placeholderTextColor="#64748b"
-                  className="min-h-12 flex-1 text-base text-slate-900" />
-                {!!query && <Pressable accessibilityRole="button" accessibilityLabel="Clear search"
-                  onPress={() => setQuery('')} hitSlop={10}><X size={18} color="#475569" /></Pressable>}
-              </View>
-              <View className="flex-row gap-1">
-                {radii.map(value => (
-                  <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: radius === value }}
-                    onPress={() => setRadius(value)}
-                    className={`min-h-11 flex-1 items-center justify-center rounded-xl ${radius === value ? 'bg-teal-100' : 'bg-teal-900'}`}>
-                    <Text className={`text-sm font-bold ${radius === value ? 'text-teal-950' : 'text-teal-50'}`}>{value} km</Text>
-                  </Pressable>
-                ))}
+              <View className="gap-3" style={{ flexDirection: desktop ? 'row' : 'column' }}>
+                <View style={{ flex: desktop ? 1 : undefined }} className="flex-row items-center gap-2 rounded-2xl bg-white px-3">
+                  <Search size={18} color="#64748b" />
+                  <TextInput accessibilityLabel="Search places" placeholder="Search name or address" value={query}
+                    onChangeText={setQuery} autoCorrect={false} returnKeyType="search" placeholderTextColor="#64748b"
+                    className="min-h-12 flex-1 text-base text-slate-900" />
+                  {!!query && <Pressable accessibilityRole="button" accessibilityLabel="Clear search"
+                    onPress={() => setQuery('')} hitSlop={10}><X size={18} color="#475569" /></Pressable>}
+                </View>
+                <View className="flex-row gap-1" style={{ width: desktop ? '44%' : '100%' }}>
+                  {radii.map(value => (
+                    <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: radius === value }}
+                      onPress={() => setRadius(value)}
+                      className={`min-h-11 flex-1 items-center justify-center rounded-xl ${radius === value ? 'bg-teal-100' : 'bg-teal-900'}`}>
+                      <Text className={`text-sm font-bold ${radius === value ? 'text-teal-950' : 'text-teal-50'}`}>{value} km</Text>
+                    </Pressable>
+                  ))}
+                </View>
               </View>
             </View>
             <View className="flex-row flex-wrap gap-2">

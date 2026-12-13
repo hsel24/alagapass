@@ -8,6 +8,7 @@ import { displayDay, priorityVaccine } from '../lib/passport';
 import { usePassport } from '../lib/records';
 import { passportAvatar } from '../lib/recordMedia';
 import type { Pet } from '../types/database';
+import { cardShadow } from './ui';
 import { Avatar } from './Avatar';
 import { QuickPassModal } from './QuickPassModal';
 import { VaccineBadge } from './VaccineBadge';
@@ -22,7 +23,7 @@ export function PetCard({ pet, onEdit, onOpen }: {
   const [show, setShow] = useState(false);
 
   return (
-    <View className="mb-4 flex-1 gap-4 rounded-3xl border border-stone-200 bg-white p-5">
+    <View style={cardShadow} className="ap-card mb-4 flex-1 gap-4 rounded-3xl border border-teal-900/10 bg-white p-5 lg:p-6">
       <View className="flex-row items-center gap-4">
         <Avatar uri={passportAvatar(pet)} species={pet.species} />
         <Pressable accessibilityRole="button" accessibilityLabel={`Open ${pet.name}’s passport`} onPress={onOpen}

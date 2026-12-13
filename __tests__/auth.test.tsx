@@ -147,6 +147,16 @@ it('welcomes a guest at root and takes Get Started directly to signup', async ()
   renderRouter(routes, { initialUrl: '/' });
   await act(async () => emit('INITIAL_SESSION', null));
   expect(screen.getByText('Instant Quick-Pass')).toBeVisible();
+  expect(screen.getByText('Luna’s Quick-Pass')).toBeVisible();
+  fireEvent.press(screen.getByLabelText('Offline vaccine passport'));
+  expect(screen.getByText('5-in-1 sticker')).toBeVisible();
+  fireEvent.press(screen.getByLabelText('Vet & spot radar'));
+  expect(screen.getByText('Around Mandaluyong')).toBeVisible();
+  expect(screen.queryByText('5-in-1 sticker')).toBeNull();
+  fireEvent.press(screen.getByText('What works offline?'));
+  expect(screen.getByText(/Sync your pets/)).toBeVisible();
+  fireEvent.press(screen.getByText('What works offline?'));
+  expect(screen.queryByText(/Sync your pets/)).toBeNull();
   expect(screen.getByText('Offline vaccine passport')).toBeVisible();
   expect(screen.getByText('Vet & spot radar')).toBeVisible();
   expect(screen.queryByLabelText('Add pet')).toBeNull();

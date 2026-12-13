@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '../../components/Avatar';
 import { QuickPassModal } from '../../components/QuickPassModal';
 import { VaccineBadge } from '../../components/VaccineBadge';
-import { Button, Skeleton } from '../../components/ui';
+import { Button, Skeleton, cardShadow, pageWidth, useDesktopWeb } from '../../components/ui';
 import { categoryNames, displayDay, displaySync, latestRecords } from '../../lib/passport';
 import { passportAvatar } from '../../lib/recordMedia';
 import { usePets } from '../../lib/pets';
@@ -19,6 +19,7 @@ import type { HealthRecord } from '../../types/database';
 
 export default function PassportScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const desktop = useDesktopWeb();
   const router = useRouter();
   const { status: petsStatus } = usePets();
   const { pet, passport, snapshot, status, warning, offline, readOnly, retry, caching } = usePassport(id);
@@ -41,8 +42,8 @@ export default function PassportScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fafaf9' }}>
-      <ScrollView>
-        <View className="w-full max-w-xl self-center gap-5 px-5 pb-10 pt-2">
+      <ScrollView className="ap-canvas">
+        <View className="ap-reveal w-full self-center gap-5 px-5 pb-10 pt-2" style={{ maxWidth: desktop && pet ? pageWidth : 576 }}>
           <Pressable accessibilityRole="button" onPress={back} className="min-h-12 flex-row items-center gap-2 self-start">
             <ArrowLeft color="#115e59" size={20} /><Text className="font-semibold text-teal-800">My Pets</Text>
           </Pressable>
@@ -50,64 +51,70 @@ export default function PassportScreen() {
             <Text className="rounded-2xl bg-amber-100 p-5 text-base text-amber-950">Pet unavailable. Check My Pets and refresh.</Text>
           ) : (
             <>
-              <View className="gap-5 rounded-3xl bg-teal-950 p-5">
-                <Text className="text-xs font-bold uppercase tracking-widest text-teal-200">Health passport</Text>
-                <View className="flex-row items-center gap-4">
-                  <Avatar species={pet.species} uri={passportAvatar(pet)} />
-                  <View className="flex-1 gap-1">
-                    <Text accessibilityRole="header" className="text-3xl font-bold text-white">{pet.name}</Text>
-                    <Text className="text-base text-teal-50">{[pet.species, pet.breed].filter(Boolean).join(' · ')}</Text>
-                    {pet.birth_date && <Text className="text-sm text-teal-100">Born {displayDay(pet.birth_date)}</Text>}
-                  </View>
-                </View>
-                <Button label="Show Guard / Groomer Pass" secondary icon={<IdCard size={20} color="#115e59" />}
-                  onPress={() => setShow(true)} />
-              </View>
-              <View className="gap-2">
-                {stale && <Text className="font-bold text-amber-900">{offline ? 'Offline' : 'Refresh failed'} · Read only</Text>}
-                <Text className="text-sm text-slate-600">
-                  {snapshot ? 'Last synced ' + displaySync(snapshot.savedAt) : stale
-                    ? 'Connect and refresh to save a passport for offline use.' : 'Loading passport…'}
-                </Text>
-                {caching && <Text className="text-teal-800">Saving offline copy…</Text>}
-                {!!warning && <Text className="text-amber-900">{warning}</Text>}
-                {(stale || !!warning) && <Button label="Refresh" secondary onPress={retry} />}
-              </View>
-              <View className="flex-row flex-wrap items-center justify-between gap-2">
-                <Text className="text-2xl font-bold text-teal-950">Timeline</Text>
-                <Button icon={<Plus size={18} color="white" />} label="Log Record" disabled={readOnly} onPress={() => edit()} />
-              </View>
-              {!snapshot && status === 'loading' && <Skeleton label="Loading timeline" />}
-              {snapshot && !snapshot.records.length && (
-                <Text className="text-base leading-6 text-slate-600">No records yet. Log a vaccination, deworming or tick and flea treatment.</Text>
-              )}
-              {snapshot?.records.map(row => (
-                <View key={row.id} className="gap-2 rounded-3xl border border-stone-200 bg-white p-5">
-                  <View className="flex-row flex-wrap items-center justify-between gap-2">
-                    <Text className="font-medium text-slate-600">{categoryNames[row.category]}</Text>
-                    {latest.has(row.id) ? <VaccineBadge nextDueOn={row.next_due_on} /> :
-                      <Text className="text-xs font-bold uppercase text-slate-500">Previous dose</Text>}
-                  </View>
-                  <Text className="text-xl font-bold text-teal-950">{row.label}</Text>
-                  <Text className="text-base text-slate-700">Given {displayDay(row.administered_on)}</Text>
-                  <Text className="font-semibold text-slate-800">
-                    {row.next_due_on ? 'Next due ' + displayDay(row.next_due_on) : 'No due date recorded'}
-                  </Text>
-                  {!!(row.clinic || row.vet) && <Text className="text-slate-700">{[row.clinic, row.vet].filter(Boolean).join(' · ')}</Text>}
-                  {!!row.notes && <Text className="text-slate-600">{row.notes}</Text>}
-                  {!!row.sticker_path && <Text className="text-sm text-teal-800">Sticker attached</Text>}
-                  {!readOnly && (
-                    <View className="mt-1 flex-row justify-between border-t border-stone-100">
-                      <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => edit(row.id)}>
-                        <Text className="font-bold text-teal-800">Edit record</Text>
-                      </Pressable>
-                      <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => confirmDelete(row)}>
-                        <Text className="font-semibold text-red-700">Delete</Text>
-                      </Pressable>
+              <View className="gap-6" style={{ flexDirection: desktop ? 'row' : 'column' }}>
+                <View className="gap-4" style={{ width: desktop ? '36%' : '100%' }}>
+                  <View style={cardShadow} className="gap-5 rounded-3xl bg-teal-950 p-5">
+                    <Text className="text-xs font-bold uppercase tracking-widest text-teal-200">Health passport</Text>
+                    <View className="flex-row items-center gap-4">
+                      <Avatar species={pet.species} uri={passportAvatar(pet)} />
+                      <View className="flex-1 gap-1">
+                        <Text accessibilityRole="header" className="text-3xl font-bold text-white">{pet.name}</Text>
+                        <Text className="text-base text-teal-50">{[pet.species, pet.breed].filter(Boolean).join(' · ')}</Text>
+                        {pet.birth_date && <Text className="text-sm text-teal-100">Born {displayDay(pet.birth_date)}</Text>}
+                      </View>
                     </View>
-                  )}
+                    <Button label="Show Guard / Groomer Pass" secondary icon={<IdCard size={20} color="#115e59" />}
+                      onPress={() => setShow(true)} />
+                  </View>
+                  <View className="gap-2 rounded-2xl border border-teal-900/10 bg-teal-50 p-4">
+                    {stale && <Text className="font-bold text-amber-900">{offline ? 'Offline' : 'Refresh failed'} · Read only</Text>}
+                    <Text className="text-sm text-slate-600">
+                      {snapshot ? 'Last synced ' + displaySync(snapshot.savedAt) : stale
+                        ? 'Connect and refresh to save a passport for offline use.' : 'Loading passport…'}
+                    </Text>
+                    {caching && <Text className="text-teal-800">Saving offline copy…</Text>}
+                    {!!warning && <Text className="text-amber-900">{warning}</Text>}
+                    {(stale || !!warning) && <Button label="Refresh" secondary onPress={retry} />}
+                  </View>
                 </View>
-              ))}
+                <View className="gap-4" style={{ flex: desktop ? 1 : undefined }}>
+                  <View className="flex-row flex-wrap items-center justify-between gap-2">
+                    <Text className="text-2xl font-bold text-teal-950">Timeline</Text>
+                    <Button icon={<Plus size={18} color="white" />} label="Log Record" disabled={readOnly} onPress={() => edit()} />
+                  </View>
+                  {!snapshot && status === 'loading' && <Skeleton label="Loading timeline" />}
+                  {snapshot && !snapshot.records.length && (
+                    <Text className="rounded-2xl bg-cream p-6 text-base leading-6 text-slate-600">No records yet. Log a vaccination, deworming or tick and flea treatment.</Text>
+                  )}
+                  {snapshot?.records.map(row => (
+                    <View key={row.id} style={cardShadow} className="ap-card gap-2 rounded-3xl border border-teal-900/10 bg-white p-5">
+                      <View className="flex-row flex-wrap items-center justify-between gap-2">
+                        <Text className="font-medium text-slate-600">{categoryNames[row.category]}</Text>
+                        {latest.has(row.id) ? <VaccineBadge nextDueOn={row.next_due_on} /> :
+                          <Text className="text-xs font-bold uppercase text-slate-500">Previous dose</Text>}
+                      </View>
+                      <Text className="text-xl font-bold text-teal-950">{row.label}</Text>
+                      <Text className="text-base text-slate-700">Given {displayDay(row.administered_on)}</Text>
+                      <Text className="font-semibold text-slate-800">
+                        {row.next_due_on ? 'Next due ' + displayDay(row.next_due_on) : 'No due date recorded'}
+                      </Text>
+                      {!!(row.clinic || row.vet) && <Text className="text-slate-700">{[row.clinic, row.vet].filter(Boolean).join(' · ')}</Text>}
+                      {!!row.notes && <Text className="text-slate-600">{row.notes}</Text>}
+                      {!!row.sticker_path && <Text className="text-sm text-teal-800">Sticker attached</Text>}
+                      {!readOnly && (
+                        <View className="mt-1 flex-row justify-between border-t border-stone-100">
+                          <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => edit(row.id)}>
+                            <Text className="font-bold text-teal-800">Edit record</Text>
+                          </Pressable>
+                          <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => confirmDelete(row)}>
+                            <Text className="font-semibold text-red-700">Delete</Text>
+                          </Pressable>
+                        </View>
+                      )}
+                    </View>
+                  ))}
+                </View>
+              </View>
               {show && <QuickPassModal pet={pet} onClose={() => setShow(false)} />}
             </>
           )}
