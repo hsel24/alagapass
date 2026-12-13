@@ -45,7 +45,7 @@ export function avatarUrl(path: string) {
 }
 
 export async function uploadAvatar(userId: string, asset: ImagePickerAsset) {
-  const file = new File(asset.uri);
+  const file = asset.file ?? new File(asset.uri);
   const type = asset.mimeType || file.type;
   const extension = type === 'image/jpeg' ? 'jpg' : type === 'image/png' ? 'png'
     : type === 'image/webp' ? 'webp' : null;

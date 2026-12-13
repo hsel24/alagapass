@@ -3,7 +3,8 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import IdCard from 'lucide-react-native/icons/id-card';
 import Plus from 'lucide-react-native/icons/plus';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '../../components/Avatar';

@@ -49,3 +49,9 @@ These decisions are accepted for v1.0. Record a superseding decision if a constr
 **Decision.** Migration 0003 adds nullable payment, fee and venue details to the existing authenticated PostGIS function. Query the selected radius in meters and filter the returned directory locally. Store the last successful result per account in AsyncStorage, including public destination coordinates and sync time. Discard the search origin, text, measured distances and distance ordering. Purge the snapshot with the account.
 
 **Consequence.** PostGIS determines online distances. Offline, use great-circle estimates from the current center and flag partial coverage. A search failure preserves the saved set. The directory can reveal the general area searched. A 24/7 listing still requires a call to confirm intake. The [published Pendragon rates](https://www.pendragonvet.com/services.html) and [mall entry guidance](https://philstarlife.com/living/872600-common-pet-policies-ph-malls) are leads for branch verification.
+
+## ADR-007 — Web deployment and local media
+
+**Decision.** Publish a single Expo Router SPA over HTTPS using the [Vercel deployment guide](DEPLOYMENT.md). Serve existing files first and fall back to the app shell for route requests. Keep access checks in Supabase RLS and use protected routes for navigation.
+
+**Offline behavior.** Web uses the same account-scoped summaries as mobile. Browser IndexedDB stores encrypted stickers with non-extractable, decrypt-only Web Crypto keys per owner and pet. Sign-out and record removal purge this cache. Scripts running on the same origin can use these keys, so use a trusted origin and sign out on shared devices. Public avatars rely on the browser cache. Offline reading assumes the tab has loaded online. A service worker is outside this release.

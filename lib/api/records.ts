@@ -2,6 +2,7 @@ import { AESEncryptionKey, aesEncryptAsync, randomUUID } from 'expo-crypto';
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import type { ImagePickerAsset } from 'expo-image-picker';
+import { Platform } from 'react-native';
 
 import type { HealthRecord } from '../../types/database';
 import { getSupabase } from '../supabase';
@@ -55,15 +56,9 @@ export async function uploadSticker(userId: string, asset: ImagePickerAsset): Pr
   }
   const rendered = await image.renderAsync();
   const jpeg = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
-  const file = new File(jpeg.uri);
   const secret = await AESEncryptionKey.generate();
-  let bytes: Uint8Array;
-  try {
-    const sealed = await aesEncryptAsync(await file.bytes(), secret);
-    bytes = await sealed.combined();
-  } finally {
-    if (file.exists) file.delete();
-  }
+  const sealed = await aesEncryptAsync(await readCrop(jpeg.uri), secret);
+  const bytes = await sealed.combined();
   if (bytes.length > 5 * 1024 * 1024) throw new Error('Sticker exceeds 5 MB.');
   const key = await secret.encoded('hex');
   const path = `${userId}/records/${randomUUID()}.enc`;
@@ -72,6 +67,23 @@ export async function uploadSticker(userId: string, asset: ImagePickerAsset): Pr
   });
   if (error) throw error;
   return { path, key: key.toLowerCase(), bytes };
+}
+
+async function readCrop(uri: string) {
+  // The web image manipulator returns an object URL instead of a native file.
+  if (Platform.OS === 'web') {
+    try {
+      return new Uint8Array(await (await fetch(uri)).arrayBuffer());
+    } finally {
+      URL.revokeObjectURL(uri);
+    }
+  }
+  const file = new File(uri);
+  try {
+    return await file.bytes();
+  } finally {
+    if (file.exists) file.delete();
+  }
 }
 
 export async function removeStickers(userId: string, paths: string[]) {

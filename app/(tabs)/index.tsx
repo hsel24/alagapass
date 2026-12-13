@@ -4,7 +4,8 @@ import PawPrint from 'lucide-react-native/icons/paw-print';
 import Plus from 'lucide-react-native/icons/plus';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import WifiOff from 'lucide-react-native/icons/wifi-off';
-import { ActivityIndicator, Alert, FlatList, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PetCard } from '../../components/PetCard';

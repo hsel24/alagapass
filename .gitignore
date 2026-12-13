@@ -17,6 +17,7 @@ expo-env.d.ts
 .metro-health-check*
 dist/
 web-build/
+.vercel/
 coverage/
 *.tsbuildinfo
 *.log
