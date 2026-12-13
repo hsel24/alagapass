@@ -1,10 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { expenseCategories, type HealthRecord, type Pet, type WellnessEntry } from '../types/database';
+import { expenseCategories, type HealthRecord, type Pet, type PetOuting, type WellnessEntry } from '../types/database';
+import { forget, seal, unseal } from './outingVault';
+import { isOuting } from './outings';
 import { presets, validDay } from './passport';
 import { directoryPlace, type PlaceSnapshot } from './radar';
 import { clearMedia } from './recordMedia';
 
+export type OutingSnapshot = { savedAt: string; outing: PetOuting };
 export type WellnessSnapshot = { savedAt: string; entries: WellnessEntry[] };
 
 function validUnits(value: unknown) {
@@ -134,6 +137,38 @@ export class PetCache {
     return this.enqueue(() => AsyncStorage.setItem(this.placesKey, raw));
   }
 
+  private get outingPrefix() {
+    return '@alagapass/outings/v1/' + this.userId + '/';
+  }
+
+  private outingKey(petId: string) {
+    return 'alagapass.outings.v1.' + this.userId + '.' + petId;
+  }
+
+  async readOuting(petId: string): Promise<OutingSnapshot | null> {
+    try {
+      const raw = await AsyncStorage.getItem(this.outingPrefix + petId);
+      if (this.retired || !raw) return null;
+      const value: unknown = JSON.parse(await unseal(this.outingKey(petId), raw));
+      if (this.retired || !value || typeof value !== 'object') return null;
+      const data = value as Record<string, unknown>;
+      if (data.version !== 1 || data.userId !== this.userId || !isOuting(data.outing, petId) ||
+          typeof data.savedAt !== 'string' || !Number.isFinite(Date.parse(data.savedAt))) return null;
+      return { savedAt: data.savedAt, outing: data.outing };
+    } catch {
+      return null;
+    }
+  }
+
+  writeOuting(petId: string, snapshot: OutingSnapshot) {
+    if (!isOuting(snapshot.outing, petId)) return Promise.reject(new Error('Invalid outing'));
+    const json = JSON.stringify({ ...snapshot, version: 1, userId: this.userId });
+    return this.enqueue(async () => {
+      const encrypted = await seal(this.outingKey(petId), json);
+      await AsyncStorage.setItem(this.outingPrefix + petId, encrypted);
+    });
+  }
+
   private get wellnessPrefix() {
     return '@alagapass/wellness/v1/' + this.userId + '/';
   }
@@ -199,11 +234,12 @@ export class PetCache {
   pruneRecords(petIds: string[]) {
     return this.enqueue(async () => {
       for (const key of await AsyncStorage.getAllKeys()) {
-        const prefix = [this.recordPrefix, this.wellnessPrefix].find(value => key.startsWith(value));
+        const prefix = [this.recordPrefix, this.wellnessPrefix, this.outingPrefix].find(value => key.startsWith(value));
         if (!prefix) continue;
         const id = key.slice(prefix.length);
         if (!petIds.includes(id)) {
           await AsyncStorage.removeItem(key);
+          if (prefix === this.outingPrefix) await forget(this.outingKey(id));
           if (prefix === this.recordPrefix) await clearMedia(this.userId, id);
         }
       }
@@ -216,9 +252,13 @@ export class PetCache {
       await AsyncStorage.removeItem(this.key);
       await AsyncStorage.removeItem(this.placesKey);
       const keys = (await AsyncStorage.getAllKeys()).filter(key =>
-        key.startsWith(this.recordPrefix) || key.startsWith(this.wellnessPrefix));
+        key.startsWith(this.recordPrefix) || key.startsWith(this.wellnessPrefix) || key.startsWith(this.outingPrefix));
       if (keys.length) await AsyncStorage.multiRemove(keys);
-      await clearMedia(this.userId);
+      await Promise.all([
+        clearMedia(this.userId),
+        ...keys.filter(key => key.startsWith(this.outingPrefix))
+          .map(key => forget(this.outingKey(key.slice(this.outingPrefix.length)))),
+      ]);
     });
   }
 }

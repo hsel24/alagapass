@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '../../components/Avatar';
 import { CareSummary } from '../../components/CareSummary';
+import { FurparentTools } from '../../components/FurparentTools';
 import { WellnessTracker } from '../../components/WellnessTracker';
 import { useAuth } from '../../lib/auth';
 import { QuickPassModal } from '../../components/QuickPassModal';
@@ -81,6 +82,7 @@ export default function PassportScreen() {
                     {(stale || !!warning) && <Button label="Refresh" secondary onPress={retry} />}
                   </View>
                   {snapshot && <CareSummary records={snapshot.records} stale={stale} />}
+                  {account && <FurparentTools key={account.userId + pet.id} cache={account} pet={pet} />}
                 </View>
                 <View className="gap-4" style={{ flex: desktop ? 1 : undefined }}>
                   {account && <WellnessTracker key={account.userId + pet.id} cache={account} petId={pet.id} />}

@@ -1,4 +1,4 @@
-// Public schema through migration 0004. Dates and UUIDs travel as strings.
+// Public schema through migration 0005. Dates and UUIDs travel as strings.
 export interface Pet {
   id: string;
   owner_id: string;
@@ -34,6 +34,23 @@ export type WellnessInput = { logged_on: string } & (
 );
 
 export type WellnessEntry = WellnessInput & { id: string; pet_id: string; created_at: string };
+
+export interface EmergencyDetails {
+  contact_phone: string;
+  tag_id: string;
+  markings: string;
+  medical_notes: string;
+}
+
+export interface Checklist {
+  custom_items: string[];
+  checked_items: string[];
+}
+
+export interface PetOuting extends Checklist, EmergencyDetails {
+  pet_id: string;
+  revision: number;
+}
 
 export interface PetPlace {
   id: string;
@@ -106,6 +123,13 @@ export interface Database {
           referencedColumns: ['id'];
         }];
       };
+      pet_outings: Table<PetOuting, 'pet_id', [{
+        foreignKeyName: 'pet_outings_pet_id_fkey';
+        columns: ['pet_id'];
+        isOneToOne: true;
+        referencedRelation: 'pets';
+        referencedColumns: ['id'];
+      }]>;
       pet_places: Table<PetPlace, 'name' | 'kind' | 'address' | 'location'>;
     };
     Views: Record<never, never>;

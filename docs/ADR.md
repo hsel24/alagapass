@@ -63,3 +63,9 @@ These decisions are accepted for v1.0. Record a superseding decision if a constr
 **Offline behavior.** Fetch on the private pet screen. Store a versioned snapshot per account and pet without free-text notes. Cached dates, weights, categories and amounts are readable in local device storage. Show the sync time on failure, require a connection for writes and purge on sign-out or pet removal. Quick-Pass never receives wellness data.
 
 **Alerts.** Use the latest passport entry per care label and its recorded next due date. Count today through day 14 as due soon in Manila. Leave undated care unclassified. This is an in-app summary with no scheduled notifications.
+
+## ADR-009 — Private outing checklist and emergency details
+
+**Decision.** Store one owner-restricted `pet_outings` row per pet. Require a connection for changes and check the saved revision before updating. Reset clears checks and preserves custom items. Owners confirm every item themselves. A checkmark does not verify vaccination or admission. The separate emergency preview copies only identity and nonblank emergency fields on request. Quick-Pass never loads these fields. Clipboard contents may remain after sign-out.
+
+**Offline behavior.** Keep an AES-GCM encrypted snapshot under a versioned account and pet key in AsyncStorage. Native keys live in SecureStore. Web uses non-extractable keys in IndexedDB. Same-origin scripts can still use these keys, so sign out on shared devices. A successful sync enables read-only offline review and copying. Prune encrypted data and keys on pet removal and clear them at logout. Encryption here protects the local cache. Supabase stores the fields under parent-owner RLS.

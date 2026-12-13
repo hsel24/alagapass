@@ -1,4 +1,3 @@
-import * as Clipboard from 'expo-clipboard';
 import Copy from 'lucide-react-native/icons/copy';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import Navigation from 'lucide-react-native/icons/navigation';
@@ -6,6 +5,7 @@ import Phone from 'lucide-react-native/icons/phone';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { copyText } from '../lib/clipboard';
 import { openDialer, openDirections, type MapsApp } from '../lib/directions';
 import type { NearbyPetPlace } from '../types/database';
 import { cardShadow } from './ui';
@@ -59,12 +59,7 @@ export function PlaceCard({ place }: { place: NearbyPetPlace }) {
   }
 
   async function copyAddress() {
-    try {
-      if (!await Clipboard.setStringAsync(place.address)) throw new Error('Clipboard unavailable');
-      setMessage('Address copied.');
-    } catch {
-      setMessage('Press and hold the address to copy it.');
-    }
+    setMessage(await copyText(place.address) ? 'Address copied.' : 'Press and hold the address to copy it.');
   }
 
   async function call() {
