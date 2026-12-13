@@ -78,9 +78,10 @@ export function nearbySaved(places: DirectoryPlace[], center: Point, radiusKm: n
 }
 
 export function filterPlaces(rows: NearbyPetPlace[], filter: Filter, search: string) {
-  const query = search.trim().toLowerCase();
+  const words = search.toLowerCase().trim().split(/\s+/);
   return rows.filter(place => {
-    if (!`${place.name} ${place.address}`.toLowerCase().includes(query)) return false;
+    const text = `${place.name} ${place.address}`.toLowerCase();
+    if (!words.every(word => text.includes(word))) return false;
     switch (filter) {
       case 'All': return true;
       case '24/7 Emergency Vet': return place.kind === 'vet' && place.emergency_service === '24/7';
@@ -89,4 +90,8 @@ export function filterPlaces(rows: NearbyPetPlace[], filter: Filter, search: str
       case 'Accepts GCash': return place.accepts_gcash === true;
     }
   });
+}
+
+export function distanceLabel(meters: number) {
+  return (meters > 0 && meters < 100 ? '<0.1' : (meters / 1000).toFixed(1)) + ' km';
 }

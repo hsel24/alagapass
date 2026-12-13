@@ -170,24 +170,47 @@ it('uses only foreground coordinates and keeps a manual selection over late GPS'
   expect(result.current.center).toEqual(centers[2]);
 });
 
-it('supports location denial, manual center, expanded radius, search and empty results', async () => {
-  mockPermission.mockResolvedValueOnce({ granted: false });
-  render(<RadarScreen />);
-  expect(await screen.findByText(vet.name)).toBeVisible();
-  expect(mockPermission).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByLabelText('Use my location'));
-  expect(await screen.findByText(/Location permission denied/)).toBeVisible();
-  expect(mockPosition).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByLabelText('Search area, Mandaluyong'));
-  fireEvent.press(screen.getByText('Makati'));
-  fireEvent.press(screen.getByText('25 km'));
-  await waitFor(() => expect(mockRpc).toHaveBeenLastCalledWith('nearby_pet_places',
-    expect.objectContaining({ p_latitude: centers[1].latitude, p_longitude: centers[1].longitude, p_radius_m: 25000 })));
-  fireEvent.press(screen.getByText('Accepts GCash'));
-  expect(await screen.findByText(vet.name)).toBeVisible();
-  expect(screen.queryByText(clinic.name)).toBeNull();
-  fireEvent.changeText(screen.getByLabelText('Search places'), 'no match');
-  expect(await screen.findByText('No matches within 25 km')).toBeVisible();
-  fireEvent.press(screen.getByText('Clear filters'));
-  expect(await screen.findByText(clinic.name)).toBeVisible();
+describe('Radar list interactions', () => {
+  // Control FlatList's deferred render batches while switching filters.
+  beforeEach(() => { jest.useFakeTimers(); });
+  afterEach(() => { jest.useRealTimers(); });
+
+  it('supports location denial, manual center, expanded radius, search and empty results', async () => {
+    mockPermission.mockResolvedValueOnce({ granted: false });
+    render(<RadarScreen />);
+    expect(await screen.findByText(vet.name)).toBeVisible();
+    expect(mockPermission).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByLabelText('Use my location'));
+    expect(await screen.findByText(/Location permission denied/)).toBeVisible();
+    expect(mockPosition).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByLabelText('Search area, Mandaluyong'));
+    fireEvent.press(screen.getByText('Makati'));
+    fireEvent.press(screen.getByText('25 km'));
+    await waitFor(() => expect(mockRpc).toHaveBeenLastCalledWith('nearby_pet_places',
+      expect.objectContaining({ p_latitude: centers[1].latitude, p_longitude: centers[1].longitude, p_radius_m: 25000 })));
+    fireEvent.press(screen.getByText('Accepts GCash'));
+    expect(await screen.findByText(vet.name)).toBeVisible();
+    expect(screen.queryByText(clinic.name)).toBeNull();
+    fireEvent.changeText(screen.getByLabelText('Search places'), 'no match');
+    expect(await screen.findByText('No matches within 25 km')).toBeVisible();
+    fireEvent.press(screen.getByText('Clear filters'));
+    expect(await screen.findByText(clinic.name)).toBeVisible();
+  });
+
+  it('recovers from an empty category without losing a multi-word search or refetching', async () => {
+    render(<RadarScreen />);
+    expect(await screen.findByText(vet.name)).toBeVisible();
+    const requests = mockRpc.mock.calls.length;
+    fireEvent.changeText(screen.getByLabelText('Search places'), ' circle   animal ');
+    fireEvent.press(screen.getByLabelText('Mall / Cafe'));
+    expect(screen.getByText('No matches within 5 km')).toBeVisible();
+    fireEvent.press(screen.getByLabelText('Show all categories'));
+    expect(screen.getByText(vet.name)).toBeVisible();
+    expect(screen.queryByText(mall.name)).toBeNull();
+    fireEvent.press(screen.getByLabelText('24/7 Emergency Vet'));
+    expect(screen.getByText(/listed service/)).toBeVisible();
+    fireEvent.press(screen.getByText('Clear filters'));
+    expect(screen.getByText(mall.name)).toBeVisible();
+    expect(mockRpc).toHaveBeenCalledTimes(requests);
+  });
 });

@@ -1,3 +1,5 @@
+import BadgeCheck from 'lucide-react-native/icons/badge-check';
+import CircleAlert from 'lucide-react-native/icons/circle-alert';
 import Copy from 'lucide-react-native/icons/copy';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import Navigation from 'lucide-react-native/icons/navigation';
@@ -7,6 +9,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { copyText } from '../lib/clipboard';
 import { openDialer, openDirections, type MapsApp } from '../lib/directions';
+import { distanceLabel } from '../lib/radar';
 import type { NearbyPetPlace } from '../types/database';
 import { cardShadow } from './ui';
 
@@ -21,7 +24,7 @@ function category(place: NearbyPetPlace) {
     return 'Pet-friendly spot';
   }
   switch (place.emergency_service) {
-    case '24/7': return 'Emergency vet';
+    case '24/7': return '24/7 Emergency';
     case 'after_hours': return 'Vet · After-hours emergencies';
     case 'on_call': return 'Vet · On-call emergencies';
     case 'none': return 'Regular vet';
@@ -31,12 +34,34 @@ function category(place: NearbyPetPlace) {
 function VetFees({ place }: { place: NearbyPetPlace }) {
   const { consultation_fee_php: consult, emergency_fee_php: emergency } = place;
   return (
-    <View className="gap-1">
+    <View className="gap-2">
+      <Text className="text-xs font-bold uppercase tracking-widest text-teal-800">Listed fees</Text>
       {consult === null && emergency === null && !place.fee_note && <Text className="font-semibold text-slate-800">Fees unavailable</Text>}
-      {consult !== null && <Text className="font-semibold text-slate-800">Consultation {pesos.format(consult)}</Text>}
-      {emergency !== null && <Text className="font-semibold text-slate-800">Emergency {pesos.format(emergency)}</Text>}
-      {!!place.fee_note && <Text className="leading-5 text-slate-600">{place.fee_note}</Text>}
-      <Text className="leading-5 text-slate-600">Call first to confirm intake and current fees.</Text>
+      <View className="flex-row flex-wrap gap-2">
+        {consult !== null && <Text className="rounded-lg bg-white px-3 py-2 font-bold text-teal-950">Consultation {pesos.format(consult)}</Text>}
+        {emergency !== null && <Text className="rounded-lg bg-white px-3 py-2 font-bold text-rose-900">Emergency {pesos.format(emergency)}</Text>}
+      </View>
+      {!!place.fee_note && <Text className="leading-5 text-slate-700">{place.fee_note}</Text>}
+    </View>
+  );
+}
+
+function Verification({ place }: { place: NearbyPetPlace }) {
+  const verified = place.verified_at && new Date(place.verified_at).toLocaleDateString('en-PH', {
+    timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric',
+  });
+  return (
+    <View className={`flex-row items-start gap-2 rounded-2xl p-3 ${verified ? 'bg-stone-50' : 'bg-amber-50'}`}>
+      {verified ? <BadgeCheck size={18} color="#115e59" /> : <CircleAlert size={18} color="#92400e" />}
+      <View className="flex-1 gap-1">
+        <Text className={verified ? 'font-bold text-teal-900' : 'font-bold text-amber-900'}>
+          {verified ? 'Last verified ' + verified : 'Unverified listing · Approximate pin'}
+        </Text>
+        <Text className="leading-5 text-slate-700">{place.kind === 'vet'
+          ? 'Call ahead to confirm location, current fees and whether the vet can see your pet.'
+          : 'Call ahead to confirm entry, diaper and carrier rules with the venue.'}</Text>
+        {!place.phone && <Text className="text-sm font-semibold text-slate-600">No phone listed. Check the branch’s official page.</Text>}
+      </View>
     </View>
   );
 }
@@ -45,9 +70,6 @@ export function PlaceCard({ place }: { place: NearbyPetPlace }) {
   const [message, setMessage] = useState('');
   const vet = place.kind === 'vet';
   const emergency = vet && place.emergency_service === '24/7';
-  const verified = place.verified_at && new Date(place.verified_at).toLocaleDateString('en-PH', {
-    timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric',
-  });
 
   async function navigate(app: MapsApp) {
     setMessage('');
@@ -74,37 +96,35 @@ export function PlaceCard({ place }: { place: NearbyPetPlace }) {
 
   return (
     <View style={cardShadow} className="ap-card mb-4 flex-1 gap-3 rounded-3xl border border-teal-900/10 bg-white p-5 lg:p-6">
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1 gap-1">
-          <Text className="text-sm font-semibold text-teal-800">{category(place)}</Text>
-          <Text accessibilityRole="header" className="text-xl font-bold leading-7 text-teal-950">{place.name}</Text>
+      <View className="flex-row items-center justify-between gap-2">
+        <View className="flex-1 flex-row flex-wrap gap-2">
+          <Text className={`max-w-full rounded-lg px-2.5 py-1.5 text-xs font-bold ${emergency ? 'bg-rose-100 text-rose-900' : 'bg-teal-50 text-teal-900'}`}>
+            {category(place)}
+          </Text>
+          {place.accepts_gcash === true ? (
+            <Text className="rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-bold text-white">GCash</Text>
+          ) : (
+            <Text className="max-w-full rounded-lg bg-stone-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+              {place.accepts_gcash === false ? 'No GCash' : 'Payment unconfirmed'}
+            </Text>
+          )}
         </View>
-        <Text className="rounded-xl bg-stone-100 px-2.5 py-2 font-bold text-slate-800">
-          {place.distance_m > 0 && place.distance_m < 100 ? '<0.1' : (place.distance_m / 1000).toFixed(1)} km
-        </Text>
+        <Text className="rounded-xl bg-teal-950 px-3 py-2 font-bold text-white">{distanceLabel(place.distance_m)}</Text>
       </View>
-      {(emergency || place.accepts_gcash === true) && (
-        <View className="flex-row flex-wrap gap-2">
-          {emergency && <Text className="rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-900">24/7 Emergency</Text>}
-          {place.accepts_gcash && <Text className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-900">GCash</Text>}
-        </View>
-      )}
+      <Text accessibilityRole="header" className="text-xl font-bold leading-7 text-teal-950">{place.name}</Text>
       <View className="flex-row items-center gap-2">
         <MapPin size={17} color="#64748b" />
         <Text selectable className="flex-1 leading-5 text-slate-700">{place.address}</Text>
       </View>
-      <View className="gap-2 rounded-2xl bg-stone-50 p-3">
+      <View className="rounded-2xl bg-teal-50 p-3">
         {vet ? <VetFees place={place} /> : (
-          <View className="gap-1">
-            <Text className="font-bold text-slate-800">Pet entry</Text>
-            {!!place.pet_rules && <Text className="leading-5 text-slate-700">{place.pet_rules}</Text>}
-            <Text className="leading-5 text-slate-600">Confirm entry, diaper and carrier rules with the venue.</Text>
+          <View className="gap-2">
+            <Text className="text-xs font-bold uppercase tracking-widest text-teal-800">Pet entry</Text>
+            <Text className="leading-5 text-slate-800">{place.pet_rules || 'No entry rules listed.'}</Text>
           </View>
         )}
-        <Text className="text-xs font-medium text-slate-600">
-          {verified ? 'Last verified ' + verified : 'Unverified listing · Approximate pin'}
-        </Text>
       </View>
+      <Verification place={place} />
       {place.phone && <Text selectable className="font-semibold text-slate-700">{place.phone}</Text>}
       <View className="mt-auto flex-row flex-wrap gap-1.5">
         {place.phone && <Pressable accessibilityRole="button" onPress={call} accessibilityLabel={`Call ${place.name}`}

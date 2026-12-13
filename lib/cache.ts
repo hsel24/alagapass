@@ -33,6 +33,8 @@ function isRecord(value: unknown, userId: string, petId: string): value is Healt
   return row.pet_id === petId && typeof row.id === 'string' && !!row.id &&
     typeof row.category === 'string' && Object.hasOwn(presets, row.category) &&
     typeof row.label === 'string' && !!row.label.trim() &&
+    (!(row.category === 'incident' || row.category === 'visit') ||
+      (presets[row.category].includes(row.label) && row.sticker_path === null)) &&
     typeof row.administered_on === 'string' && validDay(row.administered_on) &&
     (row.next_due_on === null || (typeof row.next_due_on === 'string' &&
       validDay(row.next_due_on) && row.next_due_on >= row.administered_on)) &&

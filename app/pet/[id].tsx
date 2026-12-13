@@ -9,13 +9,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '../../components/Avatar';
 import { CareSummary } from '../../components/CareSummary';
+import { EventSummary } from '../../components/EventSummary';
 import { FurparentTools } from '../../components/FurparentTools';
 import { WellnessTracker } from '../../components/WellnessTracker';
 import { useAuth } from '../../lib/auth';
 import { QuickPassModal } from '../../components/QuickPassModal';
 import { VaccineBadge } from '../../components/VaccineBadge';
 import { Button, Skeleton, cardShadow, pageWidth, useDesktopWeb } from '../../components/ui';
-import { categoryNames, displayDay, displaySync, latestRecords } from '../../lib/passport';
+import { categoryNames, displayDay, displaySync, isEvent, latestRecords } from '../../lib/passport';
 import { passportAvatar } from '../../lib/recordMedia';
 import { usePets } from '../../lib/pets';
 import { usePassport } from '../../lib/records';
@@ -37,7 +38,7 @@ export default function PassportScreen() {
   });
 
   function confirmDelete(row: HealthRecord) {
-    Alert.alert('Delete record?', `Remove ${row.label} from ${displayDay(row.administered_on)} and its sticker?`, [
+    Alert.alert('Delete record?', `Remove ${row.label} from ${displayDay(row.administered_on)}${row.sticker_path ? ' and its sticker' : ''}?`, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: () => {
         void passport?.delete(row.id).catch(() => Alert.alert('Could not delete', 'Refresh and try again.'));
@@ -92,22 +93,29 @@ export default function PassportScreen() {
                   </View>
                   {!snapshot && status === 'loading' && <Skeleton label="Loading timeline" />}
                   {snapshot && !snapshot.records.length && (
-                    <Text className="rounded-2xl bg-cream p-6 text-base leading-6 text-slate-600">No records yet. Log a vaccination, deworming or tick and flea treatment.</Text>
+                    <Text className="rounded-2xl bg-cream p-6 text-base leading-6 text-slate-600">No records yet. Log a vaccination, preventive, bite, scratch, clinic or grooming visit.</Text>
                   )}
                   {snapshot?.records.map(row => (
                     <View key={row.id} style={cardShadow} className="ap-card gap-2 rounded-3xl border border-teal-900/10 bg-white p-5">
-                      <View className="flex-row flex-wrap items-center justify-between gap-2">
-                        <Text className="font-medium text-slate-600">{categoryNames[row.category]}</Text>
-                        {latest.has(row.id) ? <VaccineBadge nextDueOn={row.next_due_on} /> :
-                          <Text className="text-xs font-bold uppercase text-slate-500">Previous dose</Text>}
-                      </View>
-                      <Text className="text-xl font-bold text-teal-950">{row.label}</Text>
-                      <Text className="text-base text-slate-700">Given {displayDay(row.administered_on)}</Text>
-                      <Text className="font-semibold text-slate-800">
-                        {row.next_due_on ? 'Next due ' + displayDay(row.next_due_on) : 'No due date recorded'}
-                      </Text>
+                      {isEvent(row.category) ? <EventSummary row={row} /> : (
+                        <>
+                          <View className="flex-row flex-wrap items-center justify-between gap-2">
+                            <Text className="font-medium text-slate-600">{categoryNames[row.category]}</Text>
+                            {latest.has(row.id) ? <VaccineBadge nextDueOn={row.next_due_on} /> :
+                              <Text className="text-xs font-bold uppercase text-slate-500">Previous dose</Text>}
+                          </View>
+                          <Text className="text-xl font-bold text-teal-950">{row.label}</Text>
+                          <Text className="text-base text-slate-700">Given {displayDay(row.administered_on)}</Text>
+                          <Text className="font-semibold text-slate-800">
+                            {row.next_due_on ? 'Next due ' + displayDay(row.next_due_on) : 'No due date recorded'}
+                          </Text>
+                        </>
+                      )}
                       {!!(row.clinic || row.vet) && <Text className="text-slate-700">{[row.clinic, row.vet].filter(Boolean).join(' · ')}</Text>}
                       {!!row.notes && <Text className="text-slate-600">{row.notes}</Text>}
+                      {isEvent(row.category) && !row.notes && (
+                        <Text className="text-sm text-slate-600">Connect and refresh for private details.</Text>
+                      )}
                       {!!row.sticker_path && <Text className="text-sm text-teal-800">Sticker attached</Text>}
                       {!readOnly && (
                         <View className="mt-1 flex-row justify-between border-t border-stone-100">

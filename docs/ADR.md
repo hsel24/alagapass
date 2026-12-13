@@ -69,3 +69,11 @@ These decisions are accepted for v1.0. Record a superseding decision if a constr
 **Decision.** Store one owner-restricted `pet_outings` row per pet. Require a connection for changes and check the saved revision before updating. Reset clears checks and preserves custom items. Owners confirm every item themselves. A checkmark does not verify vaccination or admission. The separate emergency preview copies only identity and nonblank emergency fields on request. Quick-Pass never loads these fields. Clipboard contents may remain after sign-out.
 
 **Offline behavior.** Keep an AES-GCM encrypted snapshot under a versioned account and pet key in AsyncStorage. Native keys live in SecureStore. Web uses non-extractable keys in IndexedDB. Same-origin scripts can still use these keys, so sign out on shared devices. A successful sync enables read-only offline review and copying. Prune encrypted data and keys on pet removal and clear them at logout. Encryption here protects the local cache. Supabase stores the fields under parent-owner RLS.
+
+## ADR-010 — Incidents, visits and follow-up dates
+
+**Decision.** Migration 0006 extends owner-only `health_records`. For an incident or visit, `administered_on` records the event date and `next_due_on` records an optional follow-up. Keep the existing date order, pet RLS and timeline index. Use fixed labels for event types. Keep details in `notes` and use the clinic and vet fields for the venue and provider.
+
+**Reminders and privacy.** Each event has its own reminder, even for repeat visits. Clear its date to retire the reminder. These are in-app reminders with Manila date boundaries. The cache holds event types and dates, excluding notes, clinic and provider. Event rows cannot attach stickers and are excluded from Quick-Pass. Keep dose and event editing separate.
+
+**Directory.** Count matches within the current search and radius. Treat an unknown payment method as unconfirmed. Show the listing verification date when present and always prompt users to confirm availability or entry rules before travelling.

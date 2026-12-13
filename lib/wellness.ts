@@ -1,12 +1,13 @@
 import type { HealthRecord, WellnessEntry, WellnessInput } from '../types/database';
-import { dueStatus, latestRecords, manilaToday, validDay } from './passport';
+import { dueStatus, displayDay, isEvent, latestRecords, manilaToday, validDay } from './passport';
 
 export function careSummary(records: HealthRecord[], today = manilaToday()) {
-  const latest = latestRecords(records);
+  const latest = latestRecords(records).filter(row => !isEvent(row.category) || row.next_due_on);
   const dated = latest.flatMap(row => {
     const date = row.next_due_on;
     if (!date || !validDay(date)) return [];
-    return [{ id: row.id, label: row.label, date, status: dueStatus(date, today) }];
+    const label = isEvent(row.category) ? `${row.label} follow-up (${displayDay(row.administered_on)})` : row.label;
+    return [{ id: row.id, label, date, status: dueStatus(date, today) }];
   }).sort((a, b) => a.date.localeCompare(b.date));
   return {
     dated,

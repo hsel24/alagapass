@@ -19,6 +19,8 @@ const mockSnapshot = { savedAt: pet.created_at, records: [
   { ...shot, id: 'old', administered_on: '2025-01-01', next_due_on: '2025-11-01' },
   { ...shot, id: 'flea', category: 'tick_flea', label: 'Bravecto' },
   { ...shot, id: 'combo', label: '8-in-1', sticker_path: null, next_due_on: '2099-01-01' },
+  { ...shot, id: 'incident', category: 'incident', label: 'Scratch', sticker_path: null },
+  { ...shot, id: 'visit', category: 'visit', label: 'Vet visit', sticker_path: null },
   shot,
 ] };
 jest.mock('../lib/records', () => ({
@@ -36,7 +38,7 @@ it('restricts the pass to this pet’s newest vaccine entries and only opens a s
   expect(screen.getByText('8-in-1')).toBeVisible();
   expect(screen.getByText('ACTIVE')).toBeVisible();
   expect(screen.getByText(/Offline/)).toBeVisible();
-  expect(screen.queryByText(/private|Other pet|Bravecto|2025/)).toBeNull();
+  expect(screen.queryByText(/private|Other pet|Bravecto|2025|Scratch|Vet visit/)).toBeNull();
   expect(await screen.findByText('Saved offline')).toBeVisible();
   expect(inspectSticker).not.toHaveBeenCalled();
   fireEvent.press(screen.getByText('Inspect sticker'));

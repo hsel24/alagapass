@@ -1,4 +1,4 @@
-// Public schema through migration 0005. Dates and UUIDs travel as strings.
+// Public schema through migration 0006. Dates and UUIDs travel as strings.
 export interface Pet {
   id: string;
   owner_id: string;
@@ -13,7 +13,7 @@ export interface Pet {
 export interface HealthRecord {
   id: string;
   pet_id: string;
-  category: 'vaccine' | 'deworming' | 'tick_flea' | 'preventive';
+  category: 'vaccine' | 'deworming' | 'tick_flea' | 'preventive' | 'incident' | 'visit';
   label: string;
   administered_on: string;
   next_due_on: string | null;

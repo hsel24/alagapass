@@ -23,13 +23,13 @@ export function CareSummary({ records, stale }: { records: HealthRecord[]; stale
       )}
       {(expanded ? dated : dated.slice(0, 3)).map(item => (
         <View key={item.id} className="flex-row flex-wrap items-center justify-between gap-1">
-          <Text className="font-semibold text-slate-900">{item.label}</Text>
+          <Text className="shrink font-semibold text-slate-900">{item.label}</Text>
           <Text className={item.status === 'OVERDUE' ? 'font-bold text-red-800' : 'font-semibold text-slate-700'}>
             {item.date === today ? 'Due today' : (item.date < today ? 'Overdue · ' : 'Due ') + displayDay(item.date)}
           </Text>
         </View>
       ))}
-      {!records.length && <Text className="text-slate-700">Add a next due date when logging care to see it here.</Text>}
+      {!dated.length && !undated && <Text className="text-slate-700">Add a due date or follow-up when logging care to see it here.</Text>}
       {undated > 0 && <Text className="text-slate-700">No due date on {undated} latest {undated === 1 ? 'record' : 'records'}.</Text>}
       {dated.length > 3 && <Button secondary label={expanded ? 'Show fewer dates' : `Show all ${dated.length} dates`}
         onPress={() => setExpanded(!expanded)} />}

@@ -61,3 +61,18 @@ it('labels after-hours care separately and leaves the phone visible if the diale
   expect(await screen.findByText(/Dialer unavailable/)).toBeVisible();
   expect(screen.getByText(place.phone!)).toBeVisible();
 });
+
+it('distinguishes unknown payment, an explicit no, and dated verification', () => {
+  const { rerender } = render(<PlaceCard place={{ ...place, accepts_gcash: null,
+    emergency_service: 'on_call', distance_m: 28, consultation_fee_php: null, emergency_fee_php: null }} />);
+  expect(screen.getByText('Payment unconfirmed')).toBeVisible();
+  expect(screen.getByText(/Unverified listing/)).toBeVisible();
+  expect(screen.getByText(/Call ahead/)).toBeVisible();
+  expect(screen.getByText('Fees unavailable')).toBeVisible();
+  expect(screen.getByText('<0.1 km')).toBeVisible();
+  expect(screen.getByText(/On-call emergencies/)).toBeVisible();
+  rerender(<PlaceCard place={{ ...place, accepts_gcash: false, verified_at: '2026-01-01T00:00:00Z' }} />);
+  expect(screen.getByText('No GCash')).toBeVisible();
+  expect(screen.getByText(/Last verified/)).toBeVisible();
+  expect(screen.queryByText(/Unverified listing/)).toBeNull();
+});

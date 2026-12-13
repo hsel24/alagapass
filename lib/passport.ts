@@ -4,12 +4,19 @@ export const presets = {
   vaccine: ['Anti-Rabies', '5-in-1', '6-in-1', '8-in-1', '4-in-1 Feline'],
   deworming: ['Deworming'],
   tick_flea: ['Tick & Flea', 'Bravecto', 'NexGard'],
+  incident: ['Bite', 'Scratch', 'Bite and scratch'],
+  visit: ['Vet visit', 'Grooming visit'],
   preventive: [] as string[], // Preserve custom entries created before migration 0002.
 };
 
 export const categoryNames = {
   vaccine: 'Vaccine', deworming: 'Deworming', tick_flea: 'Tick & Flea', preventive: 'Preventive',
+  incident: 'Bite / Scratch', visit: 'Clinic / Grooming',
 };
+
+export function isEvent(category: HealthRecord['category']) {
+  return category === 'incident' || category === 'visit';
+}
 
 export function manilaToday(now = new Date()) {
   return new Date(now.getTime() + 8 * 3600000).toISOString().slice(0, 10);
@@ -49,6 +56,8 @@ export function newestFirst(records: HealthRecord[]) {
 export function latestRecords(records: HealthRecord[]) {
   const labels = new Set<string>();
   return newestFirst(records).filter(record => {
+    // Each incident and visit has its own follow-up, even if labels repeat.
+    if (isEvent(record.category)) return true;
     const key = (record.category === 'vaccine' ? 'v:' : 'p:') + record.label.trim().toLowerCase();
     if (labels.has(key)) return false;
     labels.add(key);

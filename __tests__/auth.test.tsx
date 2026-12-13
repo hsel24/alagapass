@@ -166,3 +166,45 @@ it('welcomes a guest at root and takes Get Started directly to signup', async ()
   fireEvent.press(screen.getByText('Forgot password?'));
   expect(await screen.findByText(/Enter your email address above/)).toBeVisible();
 });
+
+it('validates and logs a private scratch with a follow-up and no sticker', async () => {
+  mockOnline = true;
+  jest.spyOn(pets, 'fetchPets').mockResolvedValue([{
+    name: 'Milo', id: 'pet-e', owner_id: 'owner-e', species: 'Dog', breed: 'Aspin',
+    created_at: new Date().toISOString(), avatar_path: null, birth_date: null,
+  }]);
+  jest.spyOn(records, 'fetchRecords').mockResolvedValue([]);
+  const insert = jest.spyOn(records, 'createRecord').mockClear().mockImplementation(async (pet_id, values) => ({
+    ...values, id: 'scratch', pet_id, created_at: new Date().toISOString(),
+  }));
+  renderRouter(routes);
+  await act(async () => emit('INITIAL_SESSION', { user: { id: 'owner-e' } }));
+  fireEvent.press(await screen.findByText('Passport'));
+  fireEvent.press(await screen.findByLabelText('Log Record'));
+  fireEvent.press(await screen.findByText('Clinic / Grooming'));
+  fireEvent.press(screen.getByLabelText('Use Grooming visit'));
+  expect(screen.getByLabelText('Groomer (optional)')).toBeVisible();
+  fireEvent.press(screen.getByText('Bite / Scratch'));
+  fireEvent.press(screen.getByLabelText('Use Scratch'));
+  expect(screen.queryByLabelText('Camera')).toBeNull();
+  const save = () => fireEvent.press(screen.getByLabelText('Save record'));
+  fireEvent.changeText(screen.getByLabelText('Incident date'), '2025-02-03');
+  save();
+  expect(screen.getByText(/Add details/)).toBeVisible();
+  fireEvent.changeText(screen.getByLabelText('Incident details'), ' At the park ');
+  fireEvent.changeText(screen.getByLabelText('Clinic (optional)'), 'Clinic A');
+  fireEvent.changeText(screen.getByLabelText('Vet (optional)'), 'Dr A');
+  fireEvent.changeText(screen.getByLabelText('Follow-up date (optional)'), '2025-02-01');
+  save();
+  expect(screen.getByText(/Follow-up must/)).toBeVisible();
+  expect(insert).not.toHaveBeenCalled();
+  fireEvent.changeText(screen.getByLabelText('Follow-up date (optional)'), '2099-02-10');
+  save();
+  expect(await screen.findByText('At the park')).toBeVisible();
+  expect(screen.getByText(/Scratch follow-up/)).toBeVisible();
+  expect(screen.queryByText('ACTIVE')).toBeNull();
+  expect(insert).toHaveBeenCalledWith('pet-e', expect.objectContaining({
+    label: 'Scratch', category: 'incident', administered_on: '2025-02-03', next_due_on: '2099-02-10',
+    clinic: 'Clinic A', vet: 'Dr A', notes: 'At the park', sticker_key: null, sticker_path: null,
+  }));
+});

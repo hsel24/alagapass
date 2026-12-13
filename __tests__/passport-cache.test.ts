@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as api from '../lib/api/records';
 import { PetCache } from '../lib/cache';
 import { dueStatus, latestRecords, manilaToday, priorityVaccine, validDay } from '../lib/passport';
+import { careSummary } from '../lib/wellness';
 import { Passport } from '../lib/records';
 import type { HealthRecord, Pet } from '../types/database';
 
@@ -116,4 +117,23 @@ it('highlights the earliest due vaccine after replacing old doses and ignoring p
   expect(priorityVaccine([other, row, combo, latest])).toBe(combo);
   expect(priorityVaccine([other])).toBeUndefined();
   expect(priorityVaccine([row, { ...latest, next_due_on: null }])?.id).toBe('new');
+});
+
+it('preserves independent visit follow-ups without counting unscheduled events as missing doses', async () => {
+  const visit: HealthRecord = { ...row, category: 'visit', label: 'Vet visit', sticker_path: null,
+    sticker_key: null, next_due_on: '2026-01-05' };
+  const second = { ...visit, id: 'later', administered_on: '2026-01-02', next_due_on: '2026-01-12' };
+  const incident: HealthRecord = { ...visit, id: 'bite', category: 'incident', label: 'Bite', next_due_on: null };
+  const cache = new PetCache(pet.owner_id);
+  await cache.writeRecords(pet.id, { savedAt: pet.created_at, records: [second, incident, visit] });
+  const saved = await cache.readRecords(pet.id);
+  expect(saved?.records).toHaveLength(3);
+  expect(JSON.stringify(saved)).not.toContain('private');
+  const summary = careSummary(saved?.records ?? [], '2026-01-06');
+  expect(summary).toMatchObject({ overdue: 1, soon: 1, undated: 0 });
+  expect(summary.dated.map(item => item.id)).toEqual(['record', 'later']);
+  expect(summary.dated[0]?.label).toMatch(/^Vet visit follow-up/);
+  expect(priorityVaccine([visit, incident])).toBeUndefined();
+  await expect(cache.writeRecords(pet.id, { savedAt: pet.created_at,
+    records: [{ ...incident, label: 'private notes' }] })).rejects.toThrow();
 });

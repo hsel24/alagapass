@@ -4,8 +4,8 @@ import MapPin from 'lucide-react-native/icons/map-pin';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
-import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlaceCard } from '../../components/PlaceCard';
@@ -15,6 +15,7 @@ import type { PetCache } from '../../lib/cache';
 import { displaySync } from '../../lib/passport';
 import { usePets } from '../../lib/pets';
 import { centers, filterPlaces, filters, radii, type Filter } from '../../lib/radar';
+import type { NearbyPetPlace } from '../../types/database';
 import { useRadar, useSearchCenter } from '../../lib/useRadar';
 
 export default function RadarScreen() {
@@ -30,7 +31,22 @@ function Radar({ cache }: { cache: PetCache }) {
   const [filter, setFilter] = useState<Filter>('All');
   const [query, setQuery] = useState('');
   const { rows, status, savedAt, cacheError, refresh } = useRadar(cache, center, radius, offline);
-  const matches = filterPlaces(rows, filter, query);
+  const list = useRef<FlatList<NearbyPetPlace>>(null);
+  const searched = filterPlaces(rows, 'All', query);
+  const groups = filters.map(label => ({
+    label, places: label === 'All' ? searched : filterPlaces(searched, label, ''),
+  }));
+  const matches = groups.find(group => group.label === filter)?.places ?? [];
+  const clearFilters = () => {
+    Keyboard.dismiss();
+    setQuery('');
+    setFilter('All');
+  };
+  const changeArea = () => {
+    Keyboard.dismiss();
+    setExpanded(true);
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  };
   const loading = status === 'loading';
   const stale = status === 'offline' || status === 'failed';
   const filtered = filter !== 'All' || !!query.trim();
@@ -41,7 +57,7 @@ function Radar({ cache }: { cache: PetCache }) {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#fafaf9' }}>
-      <FlatList className="ap-canvas" key={grid.numColumns} {...grid}
+      <FlatList ref={list} className="ap-canvas" key={grid.numColumns} {...grid}
         data={matches} keyExtractor={item => item.id}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         onRefresh={refresh} refreshing={loading && !!savedAt}
@@ -100,14 +116,22 @@ function Radar({ cache }: { cache: PetCache }) {
               </View>
             </View>
             <View className="flex-row flex-wrap gap-2">
-              {filters.map(label => (
-                <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected: filter === label }}
-                  onPress={() => setFilter(label)}
-                  className={`min-h-11 justify-center rounded-full border px-3 ${filter === label ? 'border-teal-800 bg-teal-800' : 'border-stone-300 bg-white'}`}>
+              {groups.map(({ label, places }) => (
+                <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: filter === label }}
+                  onPress={() => { Keyboard.dismiss(); setFilter(label === filter ? 'All' : label); }}
+                  className={`min-h-11 flex-row items-center gap-2 rounded-full border px-3 active:opacity-75 ${filter === label ? 'border-teal-800 bg-teal-800' : 'border-stone-300 bg-white'}`}>
                   <Text className={`font-semibold ${filter === label ? 'text-white' : 'text-slate-700'}`}>{label}</Text>
+                  {(!loading || !!savedAt) && (
+                    <Text className={`rounded-full px-2 py-0.5 text-xs font-bold ${filter === label ? 'bg-teal-100 text-teal-950' : 'bg-stone-100 text-slate-600'}`}>
+                      {places.length}
+                    </Text>
+                  )}
                 </Pressable>
               ))}
             </View>
+            {filter === '24/7 Emergency Vet' && (
+              <Text className="rounded-2xl bg-rose-50 p-3 font-semibold leading-5 text-rose-900">24/7 is a listed service. Call first to check if the clinic can take your pet now.</Text>
+            )}
             {stale && (
               <View className="flex-row items-center gap-2 rounded-2xl bg-amber-100 p-4">
                 <View className="flex-1 gap-1">
@@ -131,20 +155,38 @@ function Radar({ cache }: { cache: PetCache }) {
                 <Text className="text-slate-600">{savedAt ? 'Refreshing saved results…' : 'Finding nearby places…'}</Text>
               </View>
             ) : (!stale || !!savedAt) && (
-              <Text className="font-medium text-slate-600">
-                {matches.length} {matches.length === 1 ? 'place' : 'places'} · Straight-line distance from {center.label}
-              </Text>
+              <View className="flex-row flex-wrap items-center justify-between gap-2">
+                <View className="max-w-full gap-1">
+                  <Text accessibilityLiveRegion="polite" className="text-lg font-bold text-teal-950">
+                    {matches.length} {matches.length === 1 ? 'place' : 'places'} within {radius} km{matches.length > 1 ? ' · Nearest first' : ''}
+                  </Text>
+                  <Text className="text-sm text-slate-600">Straight-line distance from {center.label}</Text>
+                </View>
+                {filtered && matches.length > 0 && (
+                  <Pressable accessibilityRole="button" onPress={clearFilters} className="min-h-11 justify-center px-2">
+                    <Text className="font-bold text-teal-800">Clear filters</Text>
+                  </Pressable>
+                )}
+              </View>
             )}
           </View>
         }
         ListEmptyComponent={loading ? <Skeleton label="Loading places" /> : (!stale || !!savedAt) ? (
           <View className="w-full max-w-xl self-center gap-4 rounded-3xl border border-stone-200 bg-white p-5">
             <Text className="text-xl font-bold text-teal-950">No matches within {radius} km</Text>
-            <Text className="leading-5 text-slate-700">{filter === 'Accepts GCash'
-              ? 'Only listings with confirmed GCash support appear here. Ask the venue about payment options.'
-              : 'Try a different search area or a larger radius.'}</Text>
-            {filtered && <Button label="Clear filters" secondary onPress={() => { setFilter('All'); setQuery(''); }} />}
+            <Text className="leading-5 text-slate-700">{!rows.length
+              ? `Try another area near ${center.label}${nextRadius ? ' or expand the radius' : ''}.`
+              : !searched.length
+                ? 'No name or address matches your search. Try fewer words.'
+                : filter === 'Accepts GCash'
+                  ? 'Only places that list GCash appear here. Ask the branch about payment options.'
+                  : `No results for “${filter}” here. Try another filter or area.`}</Text>
+            {filter !== 'All' && searched.length > 0 && !!query.trim() && (
+              <Button label="Show all categories" secondary onPress={() => setFilter('All')} />
+            )}
+            {filtered && <Button label="Clear filters" secondary onPress={clearFilters} />}
             {!!nextRadius && <Button label={`Expand to ${nextRadius} km`} onPress={() => setRadius(nextRadius)} />}
+            <Button label="Change search area" secondary onPress={changeArea} />
           </View>
         ) : null}
         renderItem={({ item }) => <View style={cellStyle}><PlaceCard place={item} /></View>}
