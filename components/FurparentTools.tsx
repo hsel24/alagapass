@@ -13,7 +13,7 @@ import { useOuting } from '../lib/useOuting';
 import type { Pet } from '../types/database';
 import { EmergencyCard } from './EmergencyCard';
 import { OutingChecklist } from './OutingChecklist';
-import { Button, Skeleton, cardShadow } from './ui';
+import { Button, Heading, Skeleton, cardShadow } from './ui';
 
 const titles = {
   checklist: 'Mall & Travel Readiness Checklist',
@@ -41,7 +41,7 @@ export function FurparentTools({ cache, pet }: { cache: PetCache; pet: Pet }) {
 
   return (
     <View style={cardShadow} className="gap-3 rounded-3xl border border-teal-900/10 bg-white p-4">
-      <Text accessibilityRole="header" className="text-xl font-bold text-teal-950">Out &amp; about</Text>
+      <Heading className="text-xl text-ink">Out &amp; about</Heading>
       {!tool && notice}
       {row && (['checklist', 'emergency'] as const).map(name => (
         <Pressable key={name} accessibilityRole="button" accessibilityLabel={titles[name]} onPress={() => setTool(name)}
@@ -65,7 +65,7 @@ export function FurparentTools({ cache, pet }: { cache: PetCache; pet: Pet }) {
                   <View className="flex-row items-start gap-2">
                     <View className="flex-1 gap-1">
                       <Text className="font-semibold text-teal-700">{pet.name}</Text>
-                      <Text accessibilityRole="header" className="text-2xl font-bold text-teal-950">{titles[tool]}</Text>
+                      <Heading className="text-2xl text-ink">{titles[tool]}</Heading>
                     </View>
                     <Pressable accessibilityRole="button" accessibilityLabel="Close" disabled={saving} onPress={close}
                       className="h-12 w-12 items-center justify-center rounded-full bg-teal-50">

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { QuickPassModal } from '../components/QuickPassModal';
-import { inspectSticker } from '../lib/recordMedia';
+import { hasLocalSticker, inspectSticker } from '../lib/recordMedia';
 import type { HealthRecord, Pet } from '../types/database';
 
 const pet: Pet = {
@@ -26,7 +26,7 @@ const mockSnapshot = { savedAt: pet.created_at, records: [
 jest.mock('../lib/records', () => ({
   usePassport: () => ({ offline: true, status: 'offline', snapshot: mockSnapshot }),
 }));
-jest.mock('../lib/recordMedia', () => ({ hasLocalSticker: async () => true, passportAvatar: jest.fn(), inspectSticker: jest.fn() }));
+jest.mock('../lib/recordMedia', () => ({ hasLocalSticker: jest.fn().mockResolvedValue(true), passportAvatar: jest.fn(), inspectSticker: jest.fn() }));
 
 it('restricts the pass to this pet’s newest vaccine entries and only opens a sticker on tap', async () => {
   const close = jest.fn();
@@ -48,4 +48,13 @@ it('restricts the pass to this pet’s newest vaccine entries and only opens a s
   expect(await screen.findByText('Saved offline')).toBeVisible();
   fireEvent.press(screen.getByLabelText('Close pass'));
   expect(close).toHaveBeenCalled();
+});
+
+it('does not claim offline proof when the local copy is missing', async () => {
+  jest.mocked(inspectSticker).mockClear();
+  jest.mocked(hasLocalSticker).mockResolvedValueOnce(false);
+  render(<QuickPassModal pet={pet} onClose={jest.fn()} />);
+  expect(await screen.findByText('Online only')).toBeVisible();
+  expect(screen.queryByText('Saved offline')).toBeNull();
+  expect(inspectSticker).not.toHaveBeenCalled();
 });

@@ -5,7 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { manilaToday, validDay } from '../lib/passport';
 import { parseUnits } from '../lib/wellness';
 import { expenseCategories, type ExpenseCategory, type WellnessInput } from '../types/database';
-import { Button, Field } from './ui';
+import { DateField } from './DateField';
+import { Button, Field, Heading, cardShadow } from './ui';
 
 interface FormProps {
   kind: WellnessInput['kind'];
@@ -50,12 +51,12 @@ export function WellnessForm({ kind, saving, readOnly, onSave, onClose }: FormPr
       <SafeAreaView style={{ flex: 1, backgroundColor: 'rgba(4,47,46,0.55)' }}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 16 }}>
-            <View accessibilityViewIsModal className="w-full max-w-lg self-center gap-4 rounded-3xl bg-cream p-5">
-              <Text accessibilityRole="header" className="text-2xl font-bold text-teal-950">{weight ? 'Log weight' : 'Log expense'}</Text>
+            <View accessibilityViewIsModal style={cardShadow} className="w-full max-w-lg self-center gap-4 rounded-3xl bg-cream p-5">
+              <Heading className="text-2xl text-ink">{weight ? 'Log weight' : 'Log expense'}</Heading>
               <Field label={weight ? 'Weight (kg)' : 'Amount (₱)'} keyboardType="decimal-pad"
                 editable={!saving} placeholder={weight ? '8.25' : '450.00'} value={value} onChangeText={setValue} />
-              <Field label="Date (YYYY-MM-DD)" placeholder="YYYY-MM-DD" editable={!saving} maxLength={10}
-                value={day} onChangeText={setDay} />
+              <DateField label="Date (YYYY-MM-DD)" editable={!saving && !readOnly}
+                value={day} onChangeText={next => { setDay(next); setError(''); }} />
               {!weight && (
                 <>
                   <Text className="font-semibold text-slate-700">Category</Text>

@@ -7,7 +7,8 @@ import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Field, Skeleton } from '../../components/ui';
+import { DateField } from '../../components/DateField';
+import { Button, Field, Heading, Skeleton } from '../../components/ui';
 import { categoryNames, isEvent, manilaToday, presets, validDay } from '../../lib/passport';
 import { usePets } from '../../lib/pets';
 import { usePassport } from '../../lib/records';
@@ -102,10 +103,10 @@ function RecordForm({ petId, existing, close }: { petId: string; existing?: Heal
   return (
     <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView className="ap-canvas" keyboardShouldPersistTaps="handled">
-        <View className="w-full max-w-xl ap-reveal self-center gap-5 px-5 py-5">
+        <View className="w-full max-w-2xl ap-reveal self-center gap-5 px-5 py-5 md:my-8 md:rounded-3xl md:border md:border-surface-line md:bg-white md:p-8">
           <View className="flex-row items-center justify-between">
             <View className="flex-1">
-              <Text accessibilityRole="header" className="text-3xl font-bold text-teal-950">{existing ? 'Edit record' : 'Log Record'}</Text>
+              <Heading className="text-3xl text-ink">{existing ? 'Edit record' : 'Log Record'}</Heading>
               <Text className="text-base font-medium text-teal-800">{pet?.name}</Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} disabled={saving}
@@ -155,10 +156,10 @@ function RecordForm({ petId, existing, close }: { petId: string; existing?: Heal
                 editable={!disabled} multiline style={{ minHeight: 88, textAlignVertical: 'top' }} />
             </View>
           )}
-          <Field label={dateLabel} value={administered} onChangeText={value => { setAdministered(value); setError(''); }}
-            editable={!disabled} maxLength={10} placeholder="YYYY-MM-DD" />
-          <Field label={event ? 'Follow-up date (optional)' : 'Next due (optional)'} value={due} onChangeText={value => { setDue(value); setError(''); }}
-            editable={!disabled} maxLength={10} placeholder="YYYY-MM-DD" />
+          <DateField label={dateLabel} value={administered} onChangeText={value => { setAdministered(value); setError(''); }}
+            editable={!disabled} />
+          <DateField given={administered} followUp={event} label={event ? 'Follow-up date (optional)' : 'Next due (optional)'} value={due} onChangeText={value => { setDue(value); setError(''); }}
+            editable={!disabled} />
           {event && (
             <Text className="leading-5 text-slate-600">Use YYYY-MM-DD. A follow-up appears in Upcoming &amp; Overdue Care. Clear the date to remove the reminder.</Text>
           )}

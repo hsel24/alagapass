@@ -28,6 +28,17 @@ export function validDay(day: string) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
 }
 
+export function manilaYesterday(now = new Date()) {
+  return manilaToday(new Date(now.getTime() - 86400000));
+}
+
+// A text-entry shortcut only. Clamp leap day to the last day of February.
+export function oneYearFrom(day: string) {
+  if (!validDay(day) || day.startsWith('9999')) return null;
+  const year = String(Number(day.slice(0, 4)) + 1).padStart(4, '0');
+  return year + (day.endsWith('-02-29') ? '-02-28' : day.slice(4));
+}
+
 export function dueStatus(next: string | null, today = manilaToday()) {
   if (!next || !validDay(next)) return 'UNKNOWN';
   const days = (Date.parse(next) - Date.parse(today)) / 86400000;

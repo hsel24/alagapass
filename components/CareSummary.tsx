@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { displayDay, manilaToday } from '../lib/passport';
 import { careSummary } from '../lib/wellness';
 import type { HealthRecord } from '../types/database';
-import { Button } from './ui';
+import { Button, Heading } from './ui';
 
 export function CareSummary({ records, stale }: { records: HealthRecord[]; stale: boolean }) {
   const [expanded, setExpanded] = useState(false);
@@ -13,7 +13,7 @@ export function CareSummary({ records, stale }: { records: HealthRecord[]; stale
   return (
     <View className={`gap-3 rounded-3xl border p-5 ${overdue ? 'border-red-200 bg-red-50' :
       soon ? 'border-amber-200 bg-amber-50' : 'border-teal-100 bg-teal-50'}`}>
-      <Text accessibilityRole="header" className="text-xl font-bold text-teal-950">Upcoming &amp; Overdue Care</Text>
+      <Heading className="text-xl text-ink">Upcoming &amp; Overdue Care</Heading>
       {stale && <Text className="font-semibold text-amber-900">Based on the last synced passport</Text>}
       {!!dated.length && (
         <View className="flex-row flex-wrap gap-2">

@@ -4,11 +4,11 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PetIllustration } from '../../components/Welcome';
-import { Brand, Button, Choice, Field, cardShadow } from '../../components/ui';
+import { Brand, Button, Choice, Field, Heading, cardShadow, useLayout } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { changePassword, requestEmail } from '../../lib/recovery';
 
@@ -18,7 +18,7 @@ export default function LoginScreen() {
   const params = useLocalSearchParams<{ mode?: string }>();
   const { isConnected } = useNetworkState();
   const offline = Platform.OS === 'web' && isConnected === false;
-  const wide = useWindowDimensions().width >= 920;
+  const { desktop: wide } = useLayout();
   const [mode, setMode] = useState<'signin' | 'signup'>(params.mode === 'signup' ? 'signup' : 'signin');
   const reset = callback && typeof callback === 'object' ? callback : null;
   const [repeat, setRepeat] = useState('');
@@ -107,11 +107,11 @@ export default function LoginScreen() {
                   </Text>
                 </View>
               )}
-              <View style={cardShadow} className="w-full max-w-lg gap-4 rounded-3xl border border-teal-900/10 bg-white p-5 sm:p-8">
+              <View style={cardShadow} className="w-full max-w-lg gap-4 rounded-3xl border border-teal-900/10 bg-white p-5 md:p-8">
                 <View className="gap-2">
-                  <Text accessibilityRole="header" className="text-3xl font-bold tracking-tight text-teal-950 sm:text-4xl">
+                  <Heading className="text-3xl text-ink md:text-4xl">
                     {reset ? 'Set a new password' : signup ? 'Create your account' : 'Welcome back'}
-                  </Text>
+                  </Heading>
                   <Text className="text-base leading-6 text-slate-600">
                     {reset ? 'Choose a password you haven’t used before.' : signup ? 'Keep your pets’ profiles together, even offline.' : 'Sign in to see your pets and their passes.'}
                   </Text>

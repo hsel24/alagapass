@@ -1,3 +1,5 @@
+import Stethoscope from 'lucide-react-native/icons/stethoscope';
+import Store from 'lucide-react-native/icons/store';
 import BadgeCheck from 'lucide-react-native/icons/badge-check';
 import CircleAlert from 'lucide-react-native/icons/circle-alert';
 import Copy from 'lucide-react-native/icons/copy';
@@ -11,7 +13,7 @@ import { copyText } from '../lib/clipboard';
 import { openDialer, openDirections, type MapsApp } from '../lib/directions';
 import { distanceLabel } from '../lib/radar';
 import type { NearbyPetPlace } from '../types/database';
-import { cardShadow } from './ui';
+import { Heading, cardShadow } from './ui';
 
 const pesos = new Intl.NumberFormat('en-PH', {
   style: 'currency', currency: 'PHP', minimumFractionDigits: 0, maximumFractionDigits: 2,
@@ -95,28 +97,32 @@ export function PlaceCard({ place }: { place: NearbyPetPlace }) {
   }
 
   return (
-    <View style={cardShadow} className="ap-card mb-4 flex-1 gap-3 rounded-3xl border border-teal-900/10 bg-white p-5 lg:p-6">
+    <View style={cardShadow} className="ap-card mb-5 flex-1 gap-4 rounded-3xl border border-surface-line bg-surface p-5 lg:p-6">
       <View className="flex-row items-center justify-between gap-2">
         <View className="flex-1 flex-row flex-wrap gap-2">
           <Text className={`max-w-full rounded-lg px-2.5 py-1.5 text-xs font-bold ${emergency ? 'bg-rose-100 text-rose-900' : 'bg-teal-50 text-teal-900'}`}>
             {category(place)}
           </Text>
           {place.accepts_gcash === true ? (
-            <Text className="rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-bold text-white">GCash</Text>
+            <Text className="rounded-full bg-blue-700 px-2.5 py-1.5 text-xs font-bold text-white">GCash</Text>
           ) : (
             <Text className="max-w-full rounded-lg bg-stone-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700">
               {place.accepts_gcash === false ? 'No GCash' : 'Payment unconfirmed'}
             </Text>
           )}
         </View>
-        <Text className="rounded-xl bg-teal-950 px-3 py-2 font-bold text-white">{distanceLabel(place.distance_m)}</Text>
+        <Text className="rounded-full bg-teal-deep px-3 py-2 font-bold text-white">{distanceLabel(place.distance_m)}</Text>
       </View>
-      <Text accessibilityRole="header" className="text-xl font-bold leading-7 text-teal-950">{place.name}</Text>
-      <View className="flex-row items-center gap-2">
-        <MapPin size={17} color="#64748b" />
-        <Text selectable className="flex-1 leading-5 text-slate-700">{place.address}</Text>
+      <View className="flex-row items-start gap-3">
+        <View className={`rounded-2xl p-3 ${emergency ? 'bg-accent-peach' : 'bg-mint-soft'}`}>
+          {vet ? <Stethoscope size={22} color={emergency ? '#982f36' : '#075449'} /> : <Store size={22} color="#075449" />}
+        </View>
+        <View className="flex-1 gap-1">
+          <Heading className="text-xl leading-7 text-ink lg:text-2xl">{place.name}</Heading>
+          <Text selectable className="leading-5 text-ink-muted">{place.address}</Text>
+        </View>
       </View>
-      <View className="rounded-2xl bg-teal-50 p-3">
+      <View className="rounded-2xl bg-surface-muted p-4">
         {vet ? <VetFees place={place} /> : (
           <View className="gap-2">
             <Text className="text-xs font-bold uppercase tracking-widest text-teal-800">Pet entry</Text>
@@ -126,9 +132,9 @@ export function PlaceCard({ place }: { place: NearbyPetPlace }) {
       </View>
       <Verification place={place} />
       {place.phone && <Text selectable className="font-semibold text-slate-700">{place.phone}</Text>}
-      <View className="mt-auto flex-row flex-wrap gap-1.5">
+      <View className="mt-auto flex-row flex-wrap gap-2 border-t border-surface-line pt-4">
         {place.phone && <Pressable accessibilityRole="button" onPress={call} accessibilityLabel={`Call ${place.name}`}
-          className="min-h-14 min-w-16 flex-1 items-center justify-center gap-1 rounded-xl bg-teal-700 active:bg-teal-900">
+          className="min-h-14 min-w-16 flex-1 items-center justify-center gap-1 rounded-xl bg-brand active:bg-teal-900">
           <Phone color="white" size={18} />
           <Text className="text-xs font-bold text-white">{vet ? 'Call first' : 'Call'}</Text>
         </Pressable>}

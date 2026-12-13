@@ -15,7 +15,7 @@ import { WellnessTracker } from '../../components/WellnessTracker';
 import { useAuth } from '../../lib/auth';
 import { QuickPassModal } from '../../components/QuickPassModal';
 import { VaccineBadge } from '../../components/VaccineBadge';
-import { Button, Skeleton, cardShadow, pageWidth, useDesktopWeb } from '../../components/ui';
+import { Button, Heading, PassportSkeleton, cardShadow, pageWidth, useLayout } from '../../components/ui';
 import { categoryNames, displayDay, displaySync, isEvent, latestRecords } from '../../lib/passport';
 import { passportAvatar } from '../../lib/recordMedia';
 import { usePets } from '../../lib/pets';
@@ -24,7 +24,7 @@ import type { HealthRecord } from '../../types/database';
 
 export default function PassportScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const desktop = useDesktopWeb();
+  const { desktop, topNav } = useLayout();
   const router = useRouter();
   const { account } = useAuth();
   const { status: petsStatus } = usePets();
@@ -47,24 +47,24 @@ export default function PassportScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fafaf9' }}>
+    <SafeAreaView edges={topNav ? ['bottom', 'left', 'right'] : undefined} style={{ flex: 1, backgroundColor: '#fafaf9' }}>
       <ScrollView className="ap-canvas">
         <View className="ap-reveal w-full self-center gap-5 px-5 pb-10 pt-2" style={{ maxWidth: desktop && pet ? pageWidth : 576 }}>
           <Pressable accessibilityRole="button" onPress={back} className="min-h-12 flex-row items-center gap-2 self-start">
             <ArrowLeft color="#115e59" size={20} /><Text className="font-semibold text-teal-800">My Pets</Text>
           </Pressable>
-          {!pet ? (petsStatus === 'loading' ? <Skeleton label="Loading profile" /> :
+          {!pet ? (petsStatus === 'loading' ? <PassportSkeleton /> :
             <Text className="rounded-2xl bg-amber-100 p-5 text-base text-amber-950">Pet unavailable. Check My Pets and refresh.</Text>
           ) : (
             <>
               <View className="gap-6" style={{ flexDirection: desktop ? 'row' : 'column' }}>
                 <View className="gap-4" style={{ width: desktop ? '36%' : '100%' }}>
-                  <View style={cardShadow} className="gap-5 rounded-3xl bg-teal-950 p-5">
+                  <View style={cardShadow} className="ap-pass gap-5 rounded-3xl border border-teal-700 bg-teal-950 p-5 lg:p-6">
                     <Text className="text-xs font-bold uppercase tracking-widest text-teal-200">Health passport</Text>
                     <View className="flex-row items-center gap-4">
                       <Avatar species={pet.species} uri={passportAvatar(pet)} />
                       <View className="flex-1 gap-1">
-                        <Text accessibilityRole="header" className="text-3xl font-bold text-white">{pet.name}</Text>
+                        <Heading className="text-3xl text-white">{pet.name}</Heading>
                         <Text className="text-base text-teal-50">{[pet.species, pet.breed].filter(Boolean).join(' · ')}</Text>
                         {pet.birth_date && <Text className="text-sm text-teal-100">Born {displayDay(pet.birth_date)}</Text>}
                       </View>
@@ -88,15 +88,15 @@ export default function PassportScreen() {
                 <View className="gap-4" style={{ flex: desktop ? 1 : undefined }}>
                   {account && <WellnessTracker key={account.userId + pet.id} cache={account} petId={pet.id} />}
                   <View className="flex-row flex-wrap items-center justify-between gap-2">
-                    <Text className="text-2xl font-bold text-teal-950">Timeline</Text>
+                    <Heading className="text-2xl text-ink">Timeline</Heading>
                     <Button icon={<Plus size={18} color="white" />} label="Log Record" disabled={readOnly} onPress={() => edit()} />
                   </View>
-                  {!snapshot && status === 'loading' && <Skeleton label="Loading timeline" />}
+                  {!snapshot && status === 'loading' && <PassportSkeleton timeline />}
                   {snapshot && !snapshot.records.length && (
                     <Text className="rounded-2xl bg-cream p-6 text-base leading-6 text-slate-600">No records yet. Log a vaccination, preventive, bite, scratch, clinic or grooming visit.</Text>
                   )}
                   {snapshot?.records.map(row => (
-                    <View key={row.id} style={cardShadow} className="ap-card gap-2 rounded-3xl border border-teal-900/10 bg-white p-5">
+                    <View key={row.id} style={cardShadow} className="ap-card gap-3 rounded-3xl border border-surface-line bg-surface p-5 lg:p-6">
                       {isEvent(row.category) ? <EventSummary row={row} /> : (
                         <>
                           <View className="flex-row flex-wrap items-center justify-between gap-2">

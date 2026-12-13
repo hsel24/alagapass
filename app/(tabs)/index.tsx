@@ -10,12 +10,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SignOut } from '../../components/DesktopHeader';
 import { PetCard } from '../../components/PetCard';
 import { PetIllustration } from '../../components/Welcome';
-import { Brand, Button, Skeleton, cardShadow, useCardGrid, useDesktopWeb } from '../../components/ui';
+import { Brand, Button, Heading, PetListSkeleton, cardShadow, useCardGrid, useLayout } from '../../components/ui';
 import { usePets } from '../../lib/pets';
 
 export default function MyPetsScreen() {
   const router = useRouter();
-  const desktop = useDesktopWeb();
+  const { desktop, topNav } = useLayout();
   const { snapshot, status, offline, readOnly, saving, refresh, warning } = usePets();
   const savedAt = snapshot ? new Date(snapshot.savedAt).toLocaleString('en-PH', {
     timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short',
@@ -33,20 +33,20 @@ export default function MyPetsScreen() {
   );
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#fafaf9' }}>
+    <SafeAreaView edges={topNav ? ['bottom', 'left', 'right'] : ['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#fafaf9' }}>
       <FlatList className="ap-canvas" key={grid.numColumns} {...grid}
         data={snapshot?.pets ?? []} keyExtractor={pet => pet.id}
         refreshing={loading && !!snapshot} onRefresh={refresh}
         ListHeaderComponent={
           <View className="ap-reveal mb-5 gap-4">
-            {!desktop && (
+            {!topNav && (
               <View className="flex-row items-center justify-between">
                 <Brand />
                 <SignOut />
               </View>
             )}
             <View className="flex-row flex-wrap items-center justify-between gap-2">
-              <Text accessibilityRole="header" className="text-3xl font-extrabold tracking-tight text-teal-950 lg:text-4xl">My Pets</Text>
+              <Heading className="text-3xl text-ink lg:text-4xl">My Pets</Heading>
               {!welcome && addPet}
             </View>
             {stale ? (
@@ -68,10 +68,10 @@ export default function MyPetsScreen() {
             {!!warning && <Text accessibilityRole="alert" className="text-amber-900">{warning}</Text>}
           </View>
         }
-        ListEmptyComponent={loading ? <Skeleton label="Loading pets" /> : welcome ? (
+        ListEmptyComponent={loading ? <PetListSkeleton /> : welcome ? (
           <View className="flex-row items-center justify-around gap-8 rounded-3xl border border-amber-100 bg-cream p-10" style={cardShadow}>
             <View className="max-w-md flex-1 items-start gap-4">
-              <Text accessibilityRole="header" className="text-3xl font-extrabold tracking-tight text-teal-950">Meet your pet’s new passport</Text>
+              <Heading className="text-3xl text-ink">Meet your pet’s new passport</Heading>
               <Text className="text-lg leading-7 text-slate-600">
                 {stale ? 'Reconnect to add a pet.' : 'Start with a name and species. Then add vaccine dates and photos from your clinic booklet.'}
               </Text>
@@ -98,7 +98,7 @@ export default function MyPetsScreen() {
             {single && (
               <View style={[cardShadow, { width: '39%' }]} className="mb-4 justify-center gap-3 rounded-3xl border border-amber-100 bg-cream p-6">
                 <View className="w-40 self-center"><PetIllustration /></View>
-                <Text accessibilityRole="header" className="text-xl font-extrabold text-teal-950">Heading out with {item.name}?</Text>
+                <Heading className="text-xl text-ink">Heading out with {item.name}?</Heading>
                 <Text className="text-base leading-6 text-slate-600">
                   Open Quick-Pass and check for “Saved offline” beside each sticker. Stay signed in on this device.
                 </Text>

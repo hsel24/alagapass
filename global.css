@@ -21,12 +21,33 @@ input:focus-visible, textarea:focus-visible {
 
 /* Web-only decoration. Layout and visibility never depend on animation. */
 @media screen {
+  body, input, textarea {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .ap-glass {
+    background-color: rgba(255,253,248,.89);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 1px 0 rgba(7,60,57,.08);
+  }
+  .ap-foil {
+    background-image: linear-gradient(115deg, #418c83, #eafffb 22%, #70b7ad 46%, #fff1bc 70%, #68a79e);
+    background-size: 180% 100%;
+    box-shadow: 0 20px 48px -12px rgba(5,49,45,.24);
+  }
+  .ap-pass {
+    background-image: radial-gradient(ellipse at top right, #11796c 0%, transparent 66%),
+      linear-gradient(115deg, #032c2b, #074941);
+  }
   .ap-sunrise {
-    background-image: radial-gradient(ellipse 55% 600px at 82% 5%, #dcf8ed 0%, transparent 96%),
-      radial-gradient(ellipse 48% 510px at 0 8%, #fff2d6 0%, transparent 95%);
+    background-image: radial-gradient(ellipse 48% 570px at 82% 260px, #cdf4e5, transparent),
+      radial-gradient(ellipse 50% 640px at 0 220px, #fff1d6, transparent);
   }
   .ap-canvas {
-    background-image: linear-gradient(155deg, #e1f6ef 0%, #fafaf9 48%, #fff8eb 100%);
+    background-image: radial-gradient(#0f766e09 1px, transparent 1px),
+      linear-gradient(150deg, #e5f6ef, #fafaf9 46%, #fff8eb);
+    background-size: 18px 18px, auto;
   }
 }
 
@@ -34,21 +55,22 @@ input:focus-visible, textarea:focus-visible {
   from { opacity: 0; transform: translateY(9px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes ap-drift {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
+@keyframes ap-sheen {
+  to { background-position: 100% 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .ap-reveal { animation: ap-enter 350ms ease-out; }
-  .ap-float { animation: ap-drift 4s ease-in-out 350ms; }
-  .ap-preview { transition: background-color 250ms ease; }
+  .ap-foil { animation: ap-sheen 2.8s ease-in-out alternate 2; }
   .ap-card, [role="button"], [role="link"], [role="tab"] {
     transition: translate 160ms ease, scale 110ms ease, box-shadow 180ms ease, background-color 160ms ease,
       border-color 160ms ease, opacity 160ms ease, filter 160ms ease;
   }
   @media (hover: hover) and (pointer: fine) {
-    .ap-card:hover { box-shadow: 0 12px 30px rgba(19, 78, 74, 0.12) !important; }
+    .ap-card:hover {
+      translate: 0 -3px;
+      box-shadow: 0 16px 32px -8px rgba(19, 78, 74, 0.17) !important;
+    }
     [role="button"]:not([aria-disabled="true"]):hover, [role="link"]:hover {
       translate: 0 -2px;
     }

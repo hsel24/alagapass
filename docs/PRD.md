@@ -14,6 +14,7 @@
 
 - Group records by pet, newest first. Capture category, label, administration date, optional clinic, next due date and notes. Support corrections and deletion online.
 - Track Anti-Rabies, 5-in-1 and 8-in-1 vaccines separately from Bravecto and NexGard preventives. Display the latest entry per label in the due list, keeping older entries in history.
+- Date shortcuts fill editable fields on tap using the Manila calendar. The one-year shortcut uses the administration or event date and maps 29 February to 28 February. It never populates a reminder automatically. Use only the recorded due date.
 - Compare dates against the Manila calendar. Flag dates before today as overdue, today through 14 days ahead as due soon, later dates as active and absent dates as unknown. These are reminder labels only.
 - Refresh the local snapshot after a successful read or write. With no signal, show the last saved data, refresh time and read-only state. If nothing was saved, explain how to load a passport online.
 

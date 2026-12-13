@@ -1,12 +1,14 @@
 import '../global.css';
 
+import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
+import { useFonts } from 'expo-font';
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 
 import { DesktopHeader } from '../components/DesktopHeader';
-import { Skeleton } from '../components/ui';
+import { DisplayFontReady, Skeleton } from '../components/ui';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { PetsProvider } from '../lib/pets';
 import { PassportProvider } from '../lib/records';
@@ -55,6 +57,7 @@ function Routes() {
 }
 
 export default function RootLayout() {
+  const [loaded] = useFonts({ Nunito_900Black });
   const [shellError, setShellError] = useState(false);
   useEffect(() => {
     if (__DEV__ || Platform.OS !== 'web') return;
@@ -79,7 +82,9 @@ export default function RootLayout() {
           Offline reopening is unavailable. Keep this tab open and reconnect before reloading.
         </Text>
       )}
-      <Routes />
+      <DisplayFontReady.Provider value={loaded}>
+        <Routes />
+      </DisplayFontReady.Provider>
     </AuthProvider>
   );
 }

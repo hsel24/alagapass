@@ -8,7 +8,8 @@ import { Alert } from '../../lib/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '../../components/Avatar';
-import { Button, Choice, Field, Skeleton } from '../../components/ui';
+import { DateField } from '../../components/DateField';
+import { Button, Choice, Field, Heading, Skeleton } from '../../components/ui';
 import { avatarUrl } from '../../lib/api/pets';
 import { usePets } from '../../lib/pets';
 import { defaultBreed, validBirthDate } from '../../lib/profile';
@@ -105,11 +106,11 @@ function PetForm({ pet, close }: { pet?: Pet; close: () => void }) {
   return (
     <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView className="ap-canvas" keyboardShouldPersistTaps="handled">
-        <View className="w-full max-w-lg ap-reveal self-center gap-5 px-6 py-5">
+        <View className="w-full max-w-xl ap-reveal self-center gap-5 px-5 py-5 md:my-8 md:rounded-3xl md:border md:border-surface-line md:bg-white md:p-8">
           <View className="flex-row items-center justify-between">
-            <Text accessibilityRole="header" className="text-3xl font-bold tracking-tight text-teal-950">
+            <Heading className="text-3xl text-ink">
               {pet ? 'Edit pet' : 'Add pet'}
-            </Text>
+            </Heading>
             <Pressable accessibilityRole="button" accessibilityLabel="Close" disabled={saving}
               className="rounded-full bg-stone-200 p-3" onPress={close}>
               <X size={21} color="#134e4a" />
@@ -148,8 +149,8 @@ function PetForm({ pet, close }: { pet?: Pet; close: () => void }) {
             </View>
           </View>
           <Field label="Breed (optional)" value={breed} onChangeText={setBreed} editable={!disabled} />
-          <Field label="Birth date (optional)" value={birth} placeholder="YYYY-MM-DD" maxLength={10}
-            onChangeText={setBirth} editable={!disabled} />
+          <DateField label="Birth date (optional)" value={birth}
+            onChangeText={value => { setBirth(value); setError(''); }} editable={!disabled} />
           {!!error && <Text accessibilityRole="alert" className="text-red-700">{error}</Text>}
           <Button label={pet ? 'Save changes' : 'Save pet'} onPress={save} busy={saving} disabled={disabled} />
           {pet && (

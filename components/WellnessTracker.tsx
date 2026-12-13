@@ -8,7 +8,7 @@ import { displayDay, displaySync } from '../lib/passport';
 import { useWellness } from '../lib/useWellness';
 import { displayKg, displayPHP, wellnessSummary } from '../lib/wellness';
 import type { WellnessEntry } from '../types/database';
-import { Button, Choice, Skeleton, cardShadow } from './ui';
+import { Button, Heading, Choice, Skeleton, cardShadow } from './ui';
 import { WellnessForm } from './WellnessForm';
 
 function entryValue(row: WellnessEntry) {
@@ -36,7 +36,7 @@ export function WellnessTracker({ cache, petId }: { cache: PetCache; petId: stri
 
   return (
     <View style={cardShadow} className="gap-4 rounded-3xl border border-teal-900/10 bg-white p-5">
-      <Text accessibilityRole="header" className="text-xl font-bold text-teal-950">Weight &amp; Care Tracker</Text>
+      <Heading className="text-xl text-ink">Weight &amp; Care Tracker</Heading>
       {stale && (
         <Text accessibilityRole="alert" className="rounded-xl bg-amber-50 p-3 text-amber-950">
           {offline ? 'Offline' : 'Tracker sync failed'} · Read only. {snapshot

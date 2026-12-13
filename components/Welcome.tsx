@@ -1,5 +1,3 @@
-import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
-import { useFonts } from 'expo-font';
 import { useNetworkState } from 'expo-network';
 import { useRouter } from 'expo-router';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
@@ -7,18 +5,21 @@ import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import IdCard from 'lucide-react-native/icons/id-card';
 import MapPinned from 'lucide-react-native/icons/map-pinned';
+import Menu from 'lucide-react-native/icons/menu';
+import X from 'lucide-react-native/icons/x';
 import Sun from 'lucide-react-native/icons/sun';
 import { useRef, useState } from 'react';
-import { Image, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { FeaturePreview } from './FeaturePreview';
-import { Brand, cardShadow, pageWidth } from './ui';
+import { FeatureGrid } from './FeatureGrid';
+import { Brand, Heading, cardShadow, pageWidth, useLayout } from './ui';
 
 const steps = [
   { title: 'After the vet visit', Icon: CalendarDays, tint: '#fff0d5', ink: '#92400e',
-    detail: 'Add your pet, copy the next due date from the clinic card and snap a photo of the sticker.' },
+    detail: 'Add your pet, copy any due date from the clinic card and crop the photo to just the sticker.' },
   { title: 'Before a mall trip', Icon: IdCard, tint: '#dff5ed', ink: '#0f766e',
     detail: 'Sync at home. Check for “Saved offline” beside your sticker, then open Quick-Pass at the gate.' },
   { title: 'When plans change', Icon: MapPinned, tint: '#eee9ff', ink: '#6847aa',
@@ -26,7 +27,8 @@ const steps = [
 ];
 
 const questions = [
-  ['What works offline?', 'Sync your pets and records before leaving home. Look for “Saved offline” beside each sticker. Stay signed in on this device. Supported browsers can reopen saved records offline after the first online visit. Sign-in and changes need a connection.'],
+  ['What works offline?', 'Sync your pets and records before leaving home. Look for “Saved offline” beside each sticker. Stay signed in on this device. Reopening in a browser requires a previous online visit, a saved app and retained browser storage. Sign-in and changes need a connection.'],
+  ['What can a guard see?', 'Quick-Pass shows your pet, the latest vaccine dates and the sync time. Sticker photos open on request, so crop out personal details. Contact information, expenses and private notes stay off the pass.'],
   ['Will every venue accept Quick-Pass?', 'Each venue sets its own rules. The pass shows records you enter. Check ahead and bring the original card if required.'],
   ['How do I find an emergency vet?', 'Open Vet & Spot Radar, choose an area or use your location, then filter for 24/7 Emergency Vet. Call first to confirm availability and fees.'],
 ];
@@ -41,34 +43,82 @@ export function PetIllustration() {
   );
 }
 
+const sections = ['Features', 'How It Works', 'FAQ'] as const;
+type Section = typeof sections[number] | 'Home';
+
+function Questions() {
+  const [expanded, setExpanded] = useState<number | null>(null);
+  return (
+    <View className="gap-6 border-t border-surface-line py-12 md:flex-row lg:py-16">
+      <Heading className="text-3xl text-ink md:w-1/3 lg:text-4xl">Frequently asked questions</Heading>
+      <View className="md:flex-1">
+        {questions.map(([title, detail], index) => (
+          <View key={title} className="border-b border-surface-line">
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: expanded === index }}
+              onPress={() => setExpanded(expanded === index ? null : index)} className="flex-row items-center gap-4 py-5">
+              <Text className="flex-1 text-lg font-bold text-ink">{title}</Text>
+              <ChevronDown color="#115e59" style={{ transform: [{ rotate: expanded === index ? '180deg' : '0deg' }] }} />
+            </Pressable>
+            {expanded === index && <Text className="ap-reveal pb-5 text-base leading-6 text-ink-muted">{detail}</Text>}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Steps() {
+  return (
+    <View className="gap-8 py-12 lg:py-20">
+      <Heading className="text-3xl text-ink md:text-4xl">How it works</Heading>
+      <View className="gap-7 md:flex-row">
+        {steps.map(({ title, detail, Icon, tint, ink }, index) => (
+          <View key={title} className="gap-3 md:flex-1">
+            <View className="flex-row items-center gap-4">
+              <View className="rounded-2xl p-3" style={{ backgroundColor: tint }}><Icon size={24} color={ink} /></View>
+              <Text className="text-xs font-extrabold uppercase tracking-widest text-brand-dark">Step 0{index + 1}</Text>
+              <View className="h-px flex-1 bg-surface-line" />
+            </View>
+            <Heading className="text-xl text-ink lg:text-2xl">{title}</Heading>
+            <Text className="text-base leading-6 text-ink-muted">{detail}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export function Welcome() {
   const { isConnected } = useNetworkState();
-  const { width } = useWindowDimensions();
-  const wide = width >= 860;
-  const small = width < 680;
-  const [loaded] = useFonts({ Nunito_900Black });
+  const { width, mobile, desktop } = useLayout();
   const router = useRouter();
   const scroll = useRef<ScrollView>(null);
-  const positions = useRef<Record<string, number>>({});
-  const [expanded, setExpanded] = useState<number | null>(null);
+  const positions = useRef<Partial<Record<Section, number>>>({});
+  const [menu, setMenu] = useState(false);
   const signup = () => router.push({ pathname: '/login', params: { mode: 'signup' } });
   const signin = () => router.push('/login');
-  const size = wide ? Math.min(64, width * 0.049) : Math.min(52, width * 0.095);
-  const headline = {
-    fontSize: size, lineHeight: size * 1.1, letterSpacing: -size * 0.04,
-    ...(loaded ? { fontFamily: 'Nunito_900Black' } : { fontWeight: '900' as const }),
-  };
-  function scrollTo(label: string) {
+  const size = Math.min(65, width * (mobile ? 0.092 : 0.052));
+
+  // Section positions are relative to the content just below the sticky header.
+  function scrollTo(label: Section) {
+    setMenu(false);
     const reduced = Platform.OS === 'web' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     scroll.current?.scrollTo({ y: positions.current[label] ?? 0, animated: !reduced });
   }
+
   const start = (label: string) => (
     <Pressable accessibilityRole="button" onPress={signup}
-      style={cardShadow} className="min-h-14 flex-row items-center justify-center gap-3 rounded-full bg-teal-700 px-5 active:bg-teal-900">
-      <Text className="text-base font-bold text-white">{label}</Text>
-      <ArrowRight size={20} color="white" />
+      style={cardShadow} className="min-h-14 max-w-full flex-row items-center justify-center gap-3 rounded-full bg-brand px-6 active:bg-brand-dark">
+      <Text className="shrink text-center text-base font-bold text-white">{label}</Text>
+      <ArrowRight size={19} color="white" />
     </Pressable>
   );
+  const links = (inverse = false) => sections.map(label => (
+    <Pressable key={label} accessibilityRole="button" className="min-h-11 justify-center" onPress={() => scrollTo(label)}>
+      <Text className={`font-bold lg:text-base ${inverse ? 'text-teal-50' : 'text-ink hover:text-brand'}`}>{label}</Text>
+    </Pressable>
+  ));
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fffdf8' }}>
       {Platform.OS === 'web' && isConnected === false && (
@@ -76,98 +126,103 @@ export function Welcome() {
           You’re offline. Reconnect to sign in or create a pet passport.
         </Text>
       )}
-      <View className="border-b border-teal-900/10 bg-white">
-        <View className="w-full flex-row items-center justify-between self-center px-5 py-4" style={{ maxWidth: pageWidth }}>
-          <Brand />
-          {wide && <View className="flex-row gap-8">
-            {['Features', 'How it works', 'FAQ'].map(label => (
-              <Pressable key={label} accessibilityRole="button" className="min-h-11 justify-center active:opacity-60"
-                onPress={() => scrollTo(label)}>
-                <Text className="text-base font-semibold text-teal-950 hover:text-teal-700">{label}</Text>
+      <ScrollView ref={scroll} stickyHeaderIndices={[0]}>
+        <View className="ap-glass bg-cream/95">
+          <View className="w-full flex-row items-center justify-between self-center px-3 py-3 md:px-5 lg:py-4" style={{ maxWidth: pageWidth }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="AlagaPass home" onPress={() => scrollTo('Home')}><Brand /></Pressable>
+            {!mobile && <View role="navigation" className="flex-row gap-5 lg:gap-9">{links()}</View>}
+            <View className="flex-row items-center gap-2 md:gap-3 lg:gap-5">
+              <Pressable accessibilityRole="button" onPress={signin} className="min-h-11 justify-center">
+                <Text className="text-sm font-bold text-brand-dark md:text-base">Sign In</Text>
               </Pressable>
-            ))}
-          </View>}
-          <View className="flex-row items-center gap-5">
-            <Pressable accessibilityRole="button" onPress={signin} className="min-h-11 justify-center active:opacity-60">
-              <Text className="text-base font-bold text-teal-800">Sign In</Text>
-            </Pressable>
-            {!small && <Pressable accessibilityRole="button" onPress={signup} className="min-h-11 justify-center rounded-full bg-teal-700 px-6 active:bg-teal-900">
-              <Text className="text-base font-bold text-white">Sign Up</Text>
-            </Pressable>}
+              {mobile ? (
+                <Pressable accessibilityRole="button" accessibilityLabel="Menu" accessibilityState={{ expanded: menu }}
+                  className="min-h-11 min-w-11 items-center justify-center rounded-full bg-mint-soft" onPress={() => setMenu(!menu)}>
+                  {menu ? <X color="#075449" size={21} /> : <Menu color="#075449" size={21} />}
+                </Pressable>
+              ) : (
+                <Pressable accessibilityRole="button" onPress={signup} className="min-h-11 justify-center rounded-full bg-brand px-5 active:bg-brand-dark">
+                  <Text className="text-base font-bold text-white">Get Started</Text>
+                </Pressable>
+              )}
+            </View>
+          </View>
+          {mobile && menu && <View className="gap-1 px-5 pb-4">{links()}{start('Create a passport')}</View>}
+        </View>
+        <View className="ap-sunrise">
+          <View className="w-full self-center px-5" style={{ maxWidth: pageWidth }}>
+            <View className="ap-reveal items-center gap-6 pb-8 pt-8 md:flex-row md:gap-0 md:pb-12 lg:pt-12">
+              <View className="w-full items-center md:w-[48%] md:items-start">
+                <View className="mb-5 flex-row items-center gap-2 rounded-full bg-sand px-3 py-2">
+                  <Sun color="#92400e" fill="#ffbd45" size={17} />
+                  <Text className="text-sm font-bold text-amber-900">Made for Filipino furparents</Text>
+                </View>
+                <Heading style={{ fontSize: size, lineHeight: size * 1.08, letterSpacing: -size * 0.044, textAlign: mobile ? 'center' : 'left' }}
+                  className="text-ink">Your pet’s records,{'\n'}<Text className="text-brand">ready to show.</Text></Heading>
+                <View style={{ width: size * 3.6, marginLeft: size * (mobile ? 2.8 : 2.6) }}>
+                  <Svg height={14} width="100%" viewBox="0 0 210 14" accessible={false}>
+                    <Path d="M2 10 Q98 -8 207 7 Q211 10 206 12 Q101 4 3 14 Q-2 13 2 10" fill="#ffbd45" />
+                  </Svg>
+                </View>
+                <Text className="mb-7 mt-4 max-w-md text-center text-base leading-6 text-ink-muted md:text-left lg:text-xl lg:leading-8">
+                  Keep vaccine dates and stickers handy, even offline. Show Quick-Pass at the gate or find a nearby vet in Metro Manila.
+                </Text>
+                <View className="flex-row flex-wrap items-center justify-center gap-4">
+                  {start(mobile ? 'Get Started' : desktop ? 'Create a passport' : 'Sign up')}
+                  <Pressable accessibilityRole="button" onPress={() => scrollTo('How It Works')}
+                    className="min-h-12 flex-row items-center gap-1 rounded-full px-2">
+                    <Text className="text-base font-bold text-brand-dark">How it works</Text>
+                    <ChevronDown color="#075449" size={18} />
+                  </Pressable>
+                </View>
+              </View>
+              <View className="w-full items-center md:w-[52%]">
+                <PetIllustration />
+                <View className="w-full md:px-2" style={{ marginTop: -Math.min(68, width * (mobile ? 0.085 : 0.05)) }}>
+                  <FeaturePreview />
+                </View>
+              </View>
+            </View>
+            <View onLayout={e => { positions.current.Features = e.nativeEvent.layout.y; }} className="pt-8">
+              <FeatureGrid />
+            </View>
+            <View onLayout={e => { positions.current['How It Works'] = e.nativeEvent.layout.y; }}>
+              <Steps />
+            </View>
+            <View onLayout={e => { positions.current.FAQ = e.nativeEvent.layout.y; }}>
+              <Questions />
+            </View>
+            <View className="mb-12 flex-row flex-wrap items-center justify-between gap-5 rounded-3xl bg-mint-soft p-6 md:p-9">
+              <Heading className="text-2xl text-ink md:text-3xl">Ready for your first passport?</Heading>
+              {start('Create your account')}
+            </View>
           </View>
         </View>
-      </View>
-      <ScrollView ref={scroll} className="ap-sunrise">
-        <View className="w-full self-center px-5 pb-12" style={{ maxWidth: pageWidth }}>
-          <View className="ap-reveal" style={{ flexDirection: wide ? 'row' : 'column', paddingTop: wide ? 44 : 28, alignItems: 'center' }}>
-            <View style={{ width: wide ? '48%' : '100%', alignItems: wide ? 'flex-start' : 'center' }}>
-              <View className="mb-4 flex-row items-center gap-2 rounded-full bg-amber-100 px-3 py-1.5">
-                <Sun color="#b6600b" fill="#fbbf24" size={17} />
-                <Text className="text-sm font-bold text-amber-900">Made for Filipino fur parents</Text>
+        <View className="bg-teal-950">
+          <View style={{ maxWidth: pageWidth }} className="w-full self-center gap-7 px-5 py-10">
+            <View className="gap-6 md:flex-row md:justify-between">
+              <View className="max-w-sm gap-3 md:flex-1">
+                <Brand inverse />
+                <Text className="text-base leading-6 text-teal-100">
+                  Made for days out in Metro Manila, from a morning at the groomer to a last-minute vet visit.
+                </Text>
               </View>
-              <Text accessibilityRole="header" style={[headline, { textAlign: wide ? 'left' : 'center' }]} className="text-teal-950">
-                Your pet’s health,{'\n'}<Text className="text-teal-700">always at hand.</Text>
+              <View className="items-start">
+                <Text className="mb-2 text-xs font-bold uppercase tracking-widest text-teal-200">Explore</Text>
+                {links(true)}
+              </View>
+              <View className="items-start">
+                <Text className="mb-2 text-xs font-bold uppercase tracking-widest text-teal-200">Account</Text>
+                <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={signin}><Text className="font-bold text-white">Sign in</Text></Pressable>
+                <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={signup}><Text className="font-bold text-white">Sign up</Text></Pressable>
+              </View>
+            </View>
+            <View className="gap-3 border-t border-teal-800 pt-6 md:flex-row md:justify-between">
+              <Text className="max-w-2xl leading-5 text-teal-100 md:flex-1">
+                Owners enter their own records. AlagaPass cannot verify vaccinations or guarantee entry. Directory listings may change. Call first to confirm care or venue rules.
               </Text>
-              <View style={{ width: size * 3.6, marginLeft: wide ? size * 3.3 : size * 2.5 }}>
-                <Svg height={14} width="100%" viewBox="0 0 210 14" accessible={false}>
-                  <Path d="M2 10 Q98 -8 207 7 Q211 10 206 12 Q101 4 3 14 Q-2 13 2 10" fill="#f6b73c" />
-                </Svg>
-              </View>
-              <Text className="mb-6 mt-4 text-slate-600" style={{ maxWidth: 460, fontSize: small ? 16 : 19,
-                lineHeight: small ? 24 : 29, textAlign: wide ? 'left' : 'center' }}>
-                Track vaccines, show proof at the gate and find nearby vets and pet-friendly spots.
-              </Text>
-              <View className="flex-row flex-wrap justify-center gap-3">
-                {start('Get Started')}
-                <Pressable accessibilityRole="button" onPress={() => scrollTo('Features')}
-                  className="min-h-14 justify-center rounded-full border border-teal-700 bg-white px-4 active:bg-teal-50">
-                  <Text className="text-base font-bold text-teal-800">Preview</Text>
-                </Pressable>
-              </View>
+              <Text className="font-semibold text-teal-100">© {new Date().getFullYear()} AlagaPass</Text>
             </View>
-            <View className="ap-float" style={{ width: wide ? '52%' : '100%', maxWidth: wide ? 640 : 480, marginTop: wide ? 0 : 22 }}>
-              <PetIllustration />
-            </View>
-          </View>
-          <View onLayout={event => { positions.current.Features = event.nativeEvent.layout.y; }}
-            style={{ paddingTop: wide ? 52 : 30 }}>
-            <FeaturePreview />
-          </View>
-          <View onLayout={event => { positions.current['How it works'] = event.nativeEvent.layout.y; }} className="gap-6 py-12">
-            <Text accessibilityRole="header" className="text-3xl font-extrabold tracking-tight text-teal-950">How it works</Text>
-            <View className="gap-4" style={{ flexDirection: small ? 'column' : 'row' }}>
-              {steps.map(({ title, detail, Icon, tint, ink }) => (
-                <View key={title} className="ap-card gap-3 rounded-3xl border border-stone-200 bg-white p-5"
-                  style={[cardShadow, { flex: small ? undefined : 1 }]}>
-                  <View className="self-start rounded-2xl p-3" style={{ backgroundColor: tint }}>
-                    <Icon size={26} color={ink} />
-                  </View>
-                  <Text className="text-xl font-extrabold tracking-tight text-teal-950">{title}</Text>
-                  <Text className="text-base leading-6 text-slate-600">{detail}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-          <View onLayout={event => { positions.current.FAQ = event.nativeEvent.layout.y; }}
-            className="gap-6 border-t border-stone-200 py-8" style={{ flexDirection: wide ? 'row' : 'column' }}>
-            <Text accessibilityRole="header" style={{ width: wide ? '35%' : '100%' }}
-              className="text-3xl font-extrabold tracking-tight text-teal-950">Frequently asked questions</Text>
-            <View style={{ flex: wide ? 1 : undefined }}>
-              {questions.map(([title, detail], index) => (
-                <View key={title} className="border-b border-stone-200">
-                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: expanded === index }}
-                    onPress={() => setExpanded(expanded === index ? null : index)} className="flex-row items-center gap-4 py-5 active:opacity-70">
-                    <Text className="flex-1 text-lg font-bold text-teal-950">{title}</Text>
-                    <ChevronDown color="#115e59" style={{ transform: [{ rotate: expanded === index ? '180deg' : '0deg' }] }} />
-                  </Pressable>
-                  {expanded === index && <Text className="ap-reveal pb-5 text-base leading-6 text-slate-600">{detail}</Text>}
-                </View>
-              ))}
-            </View>
-          </View>
-          <View className="flex-row flex-wrap items-center justify-between gap-5 rounded-3xl bg-teal-950 p-6 sm:p-9">
-            <Text className="text-2xl font-extrabold text-white">Ready for your first passport?</Text>
-            {start('Create your account')}
           </View>
         </View>
       </ScrollView>

@@ -1,4 +1,5 @@
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { Dimensions } from 'react-native';
 
 import LoginScreen from '../app/(auth)/login';
 import TabLayout from '../app/(tabs)/_layout';
@@ -207,4 +208,28 @@ it('validates and logs a private scratch with a follow-up and no sticker', async
     label: 'Scratch', category: 'incident', administered_on: '2025-02-03', next_due_on: '2099-02-10',
     clinic: 'Clinic A', vet: 'Dr A', notes: 'At the park', sticker_key: null, sticker_path: null,
   }));
+});
+
+it('keeps a single signed-in header through tablet and desktop resizes', async () => {
+  mockOnline = true;
+  jest.spyOn(pets, 'fetchPets').mockResolvedValue([]);
+  const original = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const resize = (width: number) => act(() => {
+    Dimensions.set({ window: { ...original.window, width }, screen: { ...original.screen, width } });
+  });
+  try {
+    resize(767);
+    renderRouter(routes, { initialUrl: '/' });
+    await act(async () => emit('INITIAL_SESSION', { user: { id: 'owner-layout' } }));
+    expect(await screen.findByLabelText('Sign out')).toBeVisible();
+    expect(screen.queryByLabelText('Main navigation')).toBeNull();
+    for (const width of [768, 1023, 1024]) {
+      resize(width);
+      expect(screen.getByLabelText('Main navigation')).toBeVisible();
+      expect(screen.getAllByLabelText('Sign out')).toHaveLength(1);
+      expect(!!screen.queryByText('Sign out')).toBe(width >= 1024);
+    }
+  } finally {
+    act(() => Dimensions.set(original));
+  }
 });

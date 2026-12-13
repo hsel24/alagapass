@@ -9,7 +9,7 @@ import { ActivityIndicator, FlatList, Keyboard, Pressable, Text, TextInput, View
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlaceCard } from '../../components/PlaceCard';
-import { Button, Skeleton, cardShadow, useCardGrid, useDesktopWeb } from '../../components/ui';
+import { Button, Heading, RadarListSkeleton, cardShadow, useCardGrid, useLayout } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import type { PetCache } from '../../lib/cache';
 import { displaySync } from '../../lib/passport';
@@ -52,21 +52,19 @@ function Radar({ cache }: { cache: PetCache }) {
   const filtered = filter !== 'All' || !!query.trim();
   const nextRadius = radii.find(value => value > radius);
 
-  const desktop = useDesktopWeb();
+  const { mobile, topNav } = useLayout();
   const { cellStyle, ...grid } = useCardGrid();
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#fafaf9' }}>
+    <SafeAreaView edges={topNav ? ['bottom', 'left', 'right'] : ['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#fafaf9' }}>
       <FlatList ref={list} className="ap-canvas" key={grid.numColumns} {...grid}
         data={matches} keyExtractor={item => item.id}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         onRefresh={refresh} refreshing={loading && !!savedAt}
         ListHeaderComponent={
           <View className="ap-reveal mb-4 gap-4">
-            <Text accessibilityRole="header" className="text-3xl font-extrabold tracking-tight text-teal-950 lg:text-4xl">
-              Vet &amp; Spot Radar
-            </Text>
-            <View style={cardShadow} className="gap-3 rounded-3xl bg-teal-950 p-4 lg:p-6">
+            <Heading className="text-3xl text-ink lg:text-4xl">Vet &amp; Spot Radar</Heading>
+            <View style={cardShadow} className="ap-pass gap-3 rounded-3xl bg-teal-950 p-4 lg:p-6">
               <View className="flex-row flex-wrap items-center justify-between gap-2">
                 <Pressable accessibilityRole="button" accessibilityLabel={`Search area, ${center.label}`}
                   accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)}
@@ -95,8 +93,8 @@ function Radar({ cache }: { cache: PetCache }) {
                   ))}
                 </View>
               )}
-              <View className="gap-3" style={{ flexDirection: desktop ? 'row' : 'column' }}>
-                <View style={{ flex: desktop ? 1 : undefined }} className="flex-row items-center gap-2 rounded-2xl bg-white px-3">
+              <View className="gap-3" style={{ flexDirection: !mobile ? 'row' : 'column' }}>
+                <View style={{ flex: !mobile ? 1 : undefined }} className="flex-row items-center gap-2 rounded-2xl bg-white px-3">
                   <Search size={18} color="#64748b" />
                   <TextInput accessibilityLabel="Search places" placeholder="Search name or address" value={query}
                     onChangeText={setQuery} autoCorrect={false} returnKeyType="search" placeholderTextColor="#64748b"
@@ -104,7 +102,7 @@ function Radar({ cache }: { cache: PetCache }) {
                   {!!query && <Pressable accessibilityRole="button" accessibilityLabel="Clear search"
                     onPress={() => setQuery('')} hitSlop={10}><X size={18} color="#475569" /></Pressable>}
                 </View>
-                <View className="flex-row gap-1" style={{ width: desktop ? '44%' : '100%' }}>
+                <View className="flex-row gap-1" style={{ width: !mobile ? '44%' : '100%' }}>
                   {radii.map(value => (
                     <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: radius === value }}
                       onPress={() => setRadius(value)}
@@ -171,7 +169,7 @@ function Radar({ cache }: { cache: PetCache }) {
             )}
           </View>
         }
-        ListEmptyComponent={loading ? <Skeleton label="Loading places" /> : (!stale || !!savedAt) ? (
+        ListEmptyComponent={loading ? <RadarListSkeleton /> : (!stale || !!savedAt) ? (
           <View className="w-full max-w-xl self-center gap-4 rounded-3xl border border-stone-200 bg-white p-5">
             <Text className="text-xl font-bold text-teal-950">No matches within {radius} km</Text>
             <Text className="leading-5 text-slate-700">{!rows.length
