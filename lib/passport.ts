@@ -55,3 +55,11 @@ export function latestRecords(records: HealthRecord[]) {
     return true;
   });
 }
+
+
+// Only the latest dose of each vaccine counts. A missing date never implies coverage.
+export function priorityVaccine(records: HealthRecord[]) {
+  const vaccines = latestRecords(records.filter(row => row.category === 'vaccine'));
+  return vaccines.filter(row => row.next_due_on)
+    .sort((a, b) => (a.next_due_on ?? '').localeCompare(b.next_due_on ?? ''))[0] ?? vaccines[0];
+}

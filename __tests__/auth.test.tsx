@@ -141,3 +141,18 @@ it('logs a record from the passport and shows the latest dose in Quick-Pass', as
   fireEvent.press(screen.getByLabelText('Show Guard / Groomer Pass'));
   expect(await screen.findByText('Quick-Pass')).toBeVisible();
 });
+
+
+it('welcomes a guest at root and takes Get Started directly to signup', async () => {
+  renderRouter(routes, { initialUrl: '/' });
+  await act(async () => emit('INITIAL_SESSION', null));
+  expect(screen.getByText('Instant Quick-Pass')).toBeVisible();
+  expect(screen.getByText('Offline vaccine passport')).toBeVisible();
+  expect(screen.getByText('Vet & spot radar')).toBeVisible();
+  expect(screen.queryByLabelText('Add pet')).toBeNull();
+  fireEvent.press(screen.getByText('Get Started'));
+  expect(await screen.findByText('Create your account')).toBeVisible();
+  fireEvent.press(screen.getByText('Sign In'));
+  fireEvent.press(screen.getByText('Forgot password?'));
+  expect(await screen.findByText(/Enter your email address above/)).toBeVisible();
+});

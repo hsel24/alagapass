@@ -1,33 +1,42 @@
 import '../global.css';
 
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { View } from 'react-native';
 
+import { Skeleton } from '../components/ui';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { PetsProvider } from '../lib/pets';
 import { PassportProvider } from '../lib/records';
 
 function Routes() {
-  const { account } = useAuth();
+  const { account, callback } = useAuth();
+  const router = useRouter();
+  const signedIn = useRef(false);
+  useEffect(() => {
+    if (account === undefined) return;
+    if ((!account && signedIn.current) || callback) router.replace('/login');
+    signedIn.current = !!account;
+  }, [account, callback, router]);
   if (account === undefined) {
     return (
       <View className="flex-1 items-center justify-center bg-stone-50">
-        <ActivityIndicator accessibilityLabel="Restoring session" color="#0f766e" />
+        <Skeleton label="Restoring session" />
       </View>
     );
   }
 
   const stack = (
     <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={!account || !!callback}>
+        <Stack.Screen name="(auth)/login" />
+      </Stack.Protected>
+      <Stack.Screen name="(tabs)" />
       <Stack.Protected guard={!!account}>
-        <Stack.Screen name="(tabs)" />
         <Stack.Screen name="pet/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="pet/[id]" />
         <Stack.Screen name="record/new" options={{ presentation: 'modal' }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!account}>
-        <Stack.Screen name="(auth)/login" />
       </Stack.Protected>
     </Stack>
   );

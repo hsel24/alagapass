@@ -32,3 +32,16 @@ export function getSupabase(): SupabaseClient<Database> {
   );
   return client;
 }
+
+
+export function createRecoveryClient() {
+  const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+  const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) throw new Error('Missing Supabase configuration');
+  return createClient<Database>(url, key, {
+    auth: {
+      storageKey: 'alagapass-recovery', persistSession: false,
+      autoRefreshToken: false, detectSessionInUrl: false,
+    },
+  });
+}

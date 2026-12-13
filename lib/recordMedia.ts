@@ -99,3 +99,13 @@ export async function inspectSticker(userId: string, row: HealthRecord, offline:
   const base64 = await aesDecryptAsync(AESSealedData.fromCombined(bytes), secret, { output: 'base64' });
   return 'data:image/jpeg;base64,' + base64;
 }
+
+
+export async function hasLocalSticker(userId: string, row: HealthRecord) {
+  const path = row.sticker_path;
+  if (!path?.startsWith(userId + '/records/')) return false;
+  const file = new File(folder(userId, row.pet_id), nameFor(path));
+  if (!file.exists || file.size <= 28) return false;
+  const key = await SecureStore.getItemAsync(keyId(userId, file));
+  return !!key && /^[0-9a-f]{64}$/i.test(key) && (!row.sticker_key || key === row.sticker_key);
+}

@@ -1,3 +1,20 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+
+@media (hover: hover) {
+  [role="button"]:not([aria-disabled="true"]):hover, [role="link"]:hover {
+    filter: brightness(0.94);
+  }
+}
+
+[role="button"]:focus-visible, [role="link"]:focus-visible, [role="tab"]:focus-visible,
+input:focus-visible, textarea:focus-visible {
+  outline: 3px solid #0d9488;
+  outline-offset: 2px;
+}
+
+[role="button"]:active, [role="link"]:active {
+  opacity: 0.78;
+}

@@ -10,15 +10,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '../../components/Avatar';
 import { QuickPassModal } from '../../components/QuickPassModal';
 import { VaccineBadge } from '../../components/VaccineBadge';
-import { Button } from '../../components/ui';
+import { Button, Skeleton } from '../../components/ui';
 import { categoryNames, displayDay, displaySync, latestRecords } from '../../lib/passport';
 import { passportAvatar } from '../../lib/recordMedia';
+import { usePets } from '../../lib/pets';
 import { usePassport } from '../../lib/records';
 import type { HealthRecord } from '../../types/database';
 
 export default function PassportScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { status: petsStatus } = usePets();
   const { pet, passport, snapshot, status, warning, offline, readOnly, retry, caching } = usePassport(id);
   const [show, setShow] = useState(false);
   const latest = new Set(latestRecords(snapshot?.records ?? []).map(row => row.id));
@@ -44,7 +46,9 @@ export default function PassportScreen() {
           <Pressable accessibilityRole="button" onPress={back} className="min-h-12 flex-row items-center gap-2 self-start">
             <ArrowLeft color="#115e59" size={20} /><Text className="font-semibold text-teal-800">My Pets</Text>
           </Pressable>
-          {!pet ? <Text>Waiting for a matching pet profile. Check My Pets and refresh.</Text> : (
+          {!pet ? (petsStatus === 'loading' ? <Skeleton label="Loading profile" /> :
+            <Text className="rounded-2xl bg-amber-100 p-5 text-base text-amber-950">Pet unavailable. Check My Pets and refresh.</Text>
+          ) : (
             <>
               <View className="gap-5 rounded-3xl bg-teal-950 p-5">
                 <Text className="text-xs font-bold uppercase tracking-widest text-teal-200">Health passport</Text>
@@ -73,6 +77,7 @@ export default function PassportScreen() {
                 <Text className="text-2xl font-bold text-teal-950">Timeline</Text>
                 <Button icon={<Plus size={18} color="white" />} label="Log Record" disabled={readOnly} onPress={() => edit()} />
               </View>
+              {!snapshot && status === 'loading' && <Skeleton label="Loading timeline" />}
               {snapshot && !snapshot.records.length && (
                 <Text className="text-base leading-6 text-slate-600">No records yet. Log a vaccination, deworming or tick and flea treatment.</Text>
               )}

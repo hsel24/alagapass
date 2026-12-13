@@ -1,23 +1,28 @@
+import BookHeart from 'lucide-react-native/icons/book-heart';
 import IdCard from 'lucide-react-native/icons/id-card';
 import Pencil from 'lucide-react-native/icons/pencil';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { displayDay, priorityVaccine } from '../lib/passport';
+import { usePassport } from '../lib/records';
 import { passportAvatar } from '../lib/recordMedia';
 import type { Pet } from '../types/database';
 import { Avatar } from './Avatar';
 import { QuickPassModal } from './QuickPassModal';
-import { Button } from './ui';
+import { VaccineBadge } from './VaccineBadge';
 
 export function PetCard({ pet, onEdit, onOpen }: {
   pet: Pet;
   onEdit?: () => void;
   onOpen: () => void;
 }) {
+  const { status, snapshot } = usePassport(pet.id);
+  const vaccine = priorityVaccine(snapshot?.records ?? []);
   const [show, setShow] = useState(false);
 
   return (
-    <View className="mb-4 gap-4 rounded-3xl border border-stone-200 bg-white p-5">
+    <View className="mb-4 flex-1 gap-4 rounded-3xl border border-stone-200 bg-white p-5">
       <View className="flex-row items-center gap-4">
         <Avatar uri={passportAvatar(pet)} species={pet.species} />
         <Pressable accessibilityRole="button" accessibilityLabel={`Open ${pet.name}’s passport`} onPress={onOpen}
@@ -35,11 +40,29 @@ export function PetCard({ pet, onEdit, onOpen }: {
           </Pressable>
         )}
       </View>
-      <View className="flex-row flex-wrap gap-2">
-        <View className="min-w-32 flex-1"><Button label="Passport" onPress={onOpen} /></View>
-        <View className="min-w-36 flex-1">
-          <Button secondary label="Show Pass" icon={<IdCard color="#115e59" size={18} />} onPress={() => setShow(true)} />
+      <View className="flex-row flex-wrap items-center justify-between gap-2 rounded-2xl bg-stone-50 p-3">
+        <View className="min-w-28 flex-1 gap-1">
+          {snapshot && status !== 'ready' && <Text className="text-xs font-bold text-amber-800">Saved copy</Text>}
+          <Text className="font-bold text-teal-950">{vaccine?.label ?? (snapshot ? 'No vaccines logged' :
+            status === 'loading' ? 'Checking vaccines…' : 'Vaccine history unavailable')}</Text>
+          {vaccine && <Text className="text-slate-600">{vaccine.next_due_on ?
+            'Due ' + displayDay(vaccine.next_due_on) : 'Given ' + displayDay(vaccine.administered_on)}</Text>}
         </View>
+        {vaccine && <VaccineBadge nextDueOn={vaccine.next_due_on} />}
+      </View>
+      <View className="mt-auto flex-row flex-wrap gap-2">
+        <Pressable accessibilityRole="button" onPress={onOpen}
+          className="min-w-28 flex-1 items-center gap-1 rounded-2xl bg-teal-50 py-3 active:bg-teal-100">
+          <BookHeart color="#115e59" size={20} />
+          <Text className="text-base font-bold text-teal-900">Passport</Text>
+          <Text className="text-xs text-teal-800">View records</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Show Quick-Pass" onPress={() => setShow(true)}
+          className="min-w-28 flex-1 items-center gap-1 rounded-2xl bg-teal-700 py-3 active:bg-teal-900">
+          <IdCard color="#fff" size={20} />
+          <Text className="text-base font-bold text-white">Quick-Pass</Text>
+          <Text className="text-xs text-white">Show Pass</Text>
+        </Pressable>
       </View>
       {show && <QuickPassModal pet={pet} onClose={() => setShow(false)} />}
     </View>

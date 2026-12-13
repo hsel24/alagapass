@@ -31,6 +31,7 @@ function VetFees({ place }: { place: NearbyPetPlace }) {
   const { consultation_fee_php: consult, emergency_fee_php: emergency } = place;
   return (
     <View className="gap-1">
+      {consult === null && emergency === null && !place.fee_note && <Text className="font-semibold text-slate-800">Fees unavailable</Text>}
       {consult !== null && <Text className="font-semibold text-slate-800">Consultation {pesos.format(consult)}</Text>}
       {emergency !== null && <Text className="font-semibold text-slate-800">Emergency {pesos.format(emergency)}</Text>}
       {!!place.fee_note && <Text className="leading-5 text-slate-600">{place.fee_note}</Text>}
@@ -76,7 +77,7 @@ export function PlaceCard({ place }: { place: NearbyPetPlace }) {
   }
 
   return (
-    <View className="mb-4 gap-3 rounded-3xl border border-stone-200 bg-white p-5">
+    <View className="mb-4 flex-1 gap-3 rounded-3xl border border-stone-200 bg-white p-5">
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1 gap-1">
           <Text className="text-sm font-semibold text-teal-800">{category(place)}</Text>
@@ -95,10 +96,6 @@ export function PlaceCard({ place }: { place: NearbyPetPlace }) {
       <View className="flex-row items-center gap-2">
         <MapPin size={17} color="#64748b" />
         <Text selectable className="flex-1 leading-5 text-slate-700">{place.address}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Copy address" onPress={copyAddress}
-          className="rounded-full p-2 active:bg-stone-100" hitSlop={6}>
-          <Copy size={18} color="#115e59" />
-        </Pressable>
       </View>
       <View className="gap-2 rounded-2xl bg-stone-50 p-3">
         {vet ? <VetFees place={place} /> : (
@@ -112,24 +109,25 @@ export function PlaceCard({ place }: { place: NearbyPetPlace }) {
           {verified ? 'Last verified ' + verified : 'Unverified listing · Approximate pin'}
         </Text>
       </View>
-      {place.phone && (
-        <View className="flex-row flex-wrap items-center justify-between gap-2">
-          <Text selectable className="text-base font-semibold text-slate-800">{place.phone}</Text>
-          <Pressable accessibilityRole="button" onPress={call} accessibilityLabel={`Call ${place.name}`}
-            className="min-h-11 flex-row items-center justify-center gap-2 rounded-2xl bg-teal-800 px-4 active:opacity-70">
-            <Phone color="#fff" size={16} />
-            <Text className="font-bold text-white">{vet ? 'Call first' : 'Call venue'}</Text>
-          </Pressable>
-        </View>
-      )}
-      <View className="flex-row flex-wrap gap-2">
+      {place.phone && <Text selectable className="font-semibold text-slate-700">{place.phone}</Text>}
+      <View className="mt-auto flex-row flex-wrap gap-1.5">
+        {place.phone && <Pressable accessibilityRole="button" onPress={call} accessibilityLabel={`Call ${place.name}`}
+          className="min-h-14 min-w-16 flex-1 items-center justify-center gap-1 rounded-xl bg-teal-700 active:bg-teal-900">
+          <Phone color="white" size={18} />
+          <Text className="text-xs font-bold text-white">{vet ? 'Call first' : 'Call'}</Text>
+        </Pressable>}
         {(['Waze', 'Google Maps'] as const).map(app => (
           <Pressable key={app} accessibilityRole="link" accessibilityLabel={app} onPress={() => navigate(app)}
-            className="min-h-12 min-w-32 flex-1 flex-row items-center justify-center gap-1.5 rounded-2xl bg-teal-50 px-2 active:bg-teal-100">
-            <Navigation size={16} color="#115e59" />
-            <Text className="font-bold text-teal-900">{app}</Text>
+            className="min-h-14 min-w-12 flex-1 items-center justify-center gap-1 rounded-xl bg-teal-50 active:bg-teal-100">
+            {app === 'Waze' ? <Navigation size={18} color="#115e59" /> : <MapPin size={18} color="#115e59" />}
+            <Text className="text-xs font-bold text-teal-900">{app === 'Waze' ? app : 'Maps'}</Text>
           </Pressable>
         ))}
+        <Pressable accessibilityRole="button" accessibilityLabel="Copy address" onPress={copyAddress}
+          className="min-h-14 min-w-12 flex-1 items-center justify-center gap-1 rounded-xl bg-stone-100 active:bg-stone-200">
+          <Copy size={18} color="#115e59" />
+          <Text className="text-xs font-bold text-teal-900">Copy</Text>
+        </Pressable>
       </View>
       {!!message && <Text accessibilityRole="alert" className="text-sm text-slate-800">{message}</Text>}
     </View>

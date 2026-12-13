@@ -9,7 +9,7 @@ import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View } from 'r
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlaceCard } from '../../components/PlaceCard';
-import { Button } from '../../components/ui';
+import { Button, Skeleton, useCardGrid } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import type { PetCache } from '../../lib/cache';
 import { displaySync } from '../../lib/passport';
@@ -36,12 +36,13 @@ function Radar({ cache }: { cache: PetCache }) {
   const filtered = filter !== 'All' || !!query.trim();
   const nextRadius = radii.find(value => value > radius);
 
+  const { cellStyle, ...grid } = useCardGrid();
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#fafaf9' }}>
-      <FlatList
+      <FlatList key={grid.numColumns} {...grid}
         data={matches} keyExtractor={item => item.id}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        contentContainerStyle={{ padding: 18, paddingBottom: 36, width: '100%', maxWidth: 680, alignSelf: 'center' }}
         onRefresh={refresh} refreshing={loading && !!savedAt}
         ListHeaderComponent={
           <View className="mb-4 gap-4">
@@ -133,8 +134,8 @@ function Radar({ cache }: { cache: PetCache }) {
             )}
           </View>
         }
-        ListEmptyComponent={!loading && (!stale || !!savedAt) ? (
-          <View className="gap-4 rounded-3xl border border-stone-200 bg-white p-5">
+        ListEmptyComponent={loading ? <Skeleton label="Loading places" /> : (!stale || !!savedAt) ? (
+          <View className="w-full max-w-xl self-center gap-4 rounded-3xl border border-stone-200 bg-white p-5">
             <Text className="text-xl font-bold text-teal-950">No matches within {radius} km</Text>
             <Text className="leading-5 text-slate-700">{filter === 'Accepts GCash'
               ? 'Only listings with confirmed GCash support appear here. Ask the venue about payment options.'
@@ -143,7 +144,7 @@ function Radar({ cache }: { cache: PetCache }) {
             {!!nextRadius && <Button label={`Expand to ${nextRadius} km`} onPress={() => setRadius(nextRadius)} />}
           </View>
         ) : null}
-        renderItem={({ item }) => <PlaceCard place={item} />}
+        renderItem={({ item }) => <View style={cellStyle}><PlaceCard place={item} /></View>}
       />
     </SafeAreaView>
   );

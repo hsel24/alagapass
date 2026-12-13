@@ -2,9 +2,10 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { AppState } from 'react-native';
 
 import { PetCache } from './cache';
+import { useEmailCallback } from './recovery';
 import { getSupabase } from './supabase';
 
-type Auth = {
+type Auth = ReturnType<typeof useEmailCallback> & {
   account: PetCache | null | undefined;
   notice: string | null;
   authenticate: (mode: 'signin' | 'signup', email: string, password: string) => Promise<'verify' | 'signedIn'>;
@@ -35,6 +36,7 @@ async function signOut() {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const links = useEmailCallback();
   const [auth] = useState(() => {
     try {
       return getSupabase().auth;
@@ -84,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [auth]);
 
   return (
-    <AuthContext.Provider value={{ account, notice, authenticate, signOut }}>
+    <AuthContext.Provider value={{ ...links, account, notice, authenticate, signOut }}>
       {children}
     </AuthContext.Provider>
   );

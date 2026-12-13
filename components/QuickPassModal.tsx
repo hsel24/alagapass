@@ -5,12 +5,34 @@ import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { displayDay, displaySync, latestRecords } from '../lib/passport';
-import { inspectSticker, passportAvatar } from '../lib/recordMedia';
+import { hasLocalSticker, inspectSticker, passportAvatar } from '../lib/recordMedia';
 import { usePassport } from '../lib/records';
 import type { HealthRecord, Pet } from '../types/database';
 import { Avatar } from './Avatar';
 import { Button } from './ui';
 import { VaccineBadge } from './VaccineBadge';
+
+function ProofStatus({ owner, row, caching }: { owner: string; row: HealthRecord; caching: boolean }) {
+  const [saved, setSaved] = useState<boolean>();
+  useEffect(() => {
+    let live = true;
+    async function check() {
+      try {
+        const present = await hasLocalSticker(owner, row);
+        if (live) setSaved(present);
+      } catch {
+        if (live) setSaved(false);
+      }
+    }
+    if (!caching) void check();
+    return () => { live = false; };
+  }, [owner, row, caching]);
+  return (
+    <Text className={`text-center text-sm font-semibold ${saved ? 'text-teal-800' : 'text-slate-600'}`}>
+      {caching || saved === undefined ? 'Checking sticker…' : saved ? 'Saved offline' : 'Sticker not saved offline'}
+    </Text>
+  );
+}
 
 function Sticker({ owner, row, offline, close }: {
   owner: string; row: HealthRecord; offline: boolean; close: () => void;
@@ -25,7 +47,7 @@ function Sticker({ owner, row, offline, close }: {
     return () => { active = false; };
   }, [owner, row, offline]);
   return (
-    <View className="flex-1 gap-4 p-5">
+    <View className="w-full max-w-3xl flex-1 self-center gap-4 p-5">
       <Text className="text-xl font-bold text-teal-950">{row.label} · {displayDay(row.administered_on)}</Text>
       {failed ? (
         <Text className="flex-1 text-base text-slate-800">Photo unavailable. Reconnect and refresh the passport.</Text>
@@ -39,7 +61,7 @@ function Sticker({ owner, row, offline, close }: {
 }
 
 export function QuickPassModal({ pet, onClose }: { pet: Pet; onClose: () => void }) {
-  const { snapshot, status, offline } = usePassport(pet.id);
+  const { snapshot, status, offline, caching } = usePassport(pet.id);
   const [selected, select] = useState<string>();
   const vaccines = latestRecords((snapshot?.records ?? []).filter(row =>
     row.pet_id === pet.id && row.category === 'vaccine'));
@@ -51,7 +73,7 @@ export function QuickPassModal({ pet, onClose }: { pet: Pet; onClose: () => void
   return (
     <Modal visible animationType="slide" onRequestClose={proof ? closePhoto : onClose}>
       <SafeAreaView style={{ flex: 1, backgroundColor: '#ffffff' }}>
-        <View className="flex-row items-center justify-between bg-teal-950 px-5 py-4">
+        <View className="w-full max-w-3xl flex-row items-center justify-between self-center rounded-b-3xl bg-teal-950 px-5 py-4">
           <View>
             <Text className="text-xs font-bold uppercase tracking-widest text-teal-200">AlagaPass</Text>
             <Text accessibilityRole="header" className="text-2xl font-bold text-white">Quick-Pass</Text>
@@ -91,8 +113,11 @@ export function QuickPassModal({ pet, onClose }: { pet: Pet; onClose: () => void
                     {row.next_due_on ? 'Next due ' + displayDay(row.next_due_on) : 'No due date recorded'}
                   </Text>
                   {row.sticker_path && (
-                    <Button secondary label="Inspect sticker" icon={<ImageIcon size={20} color="#115e59" />}
-                      onPress={() => select(row.id)} />
+                    <>
+                      <Button secondary label="Inspect sticker" icon={<ImageIcon size={20} color="#115e59" />}
+                        onPress={() => select(row.id)} />
+                      <ProofStatus key={row.sticker_path + String(caching) + String(offline)} owner={pet.owner_id} row={row} caching={caching} />
+                    </>
                   )}
                 </View>
               ))}

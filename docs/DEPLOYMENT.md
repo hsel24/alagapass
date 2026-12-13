@@ -6,7 +6,7 @@
    - `0001_init_alagapass.sql` creates the schema, policies, directory and media bucket.
    - `0002_vaccine_passport.sql` adds passport fields and encrypted sticker support.
    - `0003_radar_details.sql` adds fees and venue rules and replaces the nearby places RPC.
-2. Enable email/password sign-in. Set the Auth Site URL to the production HTTPS origin and allow only intended redirect URLs. Test email confirmation and sign-in. Check [RLS](https://supabase.com/docs/guides/database/secure-data) with two accounts and verify demo listings with the branches before public launch.
+2. Enable email/password sign-in. Set the Auth Site URL to the production HTTPS origin and allow only intended redirect URLs. Allow the production HTTPS origin followed by `/login` and the installed app callback `alagapass://login` in Auth URL Configuration. Keep the implicit email links with their redirect intact. Test email confirmation, resend and password reset with a test account on web and an installed build. Check [RLS](https://supabase.com/docs/guides/database/secure-data) with two accounts and verify demo listings with the branches before public launch.
 
 ## Build and publish
 
@@ -19,6 +19,6 @@
 
 ## Verify on HTTPS
 
-- Refresh `/login` and a signed-out `/radar` link. Both should show sign-in. Sign in and refresh `/radar`, `/pet/<owned-pet-id>` and `/record/new?petId=<owned-pet-id>`. Check that styles and scripts load.
+- Visit `/` while signed out and check Get Started opens sign-up. Refresh `/login` and a signed-out `/radar` link. Both should show sign-in. Sign in and refresh `/radar`, `/pet/<owned-pet-id>` and `/record/new?petId=<owned-pet-id>`. Check that styles and scripts load.
 - Sync a test pet, sticker and radar search. Keep the tab open, go offline and check read-only Quick-Pass, sticker inspection and cached results. Reconnect, sign out and verify the second account sees no first-account data. A fresh offline page load needs the web app shell and is outside this export.
 - On a phone, allow GPS, deny it, then verify manual area selection and the Waze and Google Maps links. If a release fails, restore the previous Vercel deployment and review database compatibility separately.

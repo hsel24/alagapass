@@ -7,7 +7,10 @@
     "platforms": ["ios", "android", "web"],
     "web": {
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "name": "AlagaPass | Pet Health Passport Philippines",
+      "description": "Keep vaccine records handy offline, show a Quick-Pass at the gate and find vets and pet-friendly spots in Metro Manila.",
+      "themeColor": "#08796b"
     },
     "userInterfaceStyle": "light",
     "plugins": [

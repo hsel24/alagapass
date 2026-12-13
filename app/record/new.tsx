@@ -7,8 +7,9 @@ import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Field } from '../../components/ui';
+import { Button, Field, Skeleton } from '../../components/ui';
 import { categoryNames, manilaToday, presets, validDay } from '../../lib/passport';
+import { usePets } from '../../lib/pets';
 import { usePassport } from '../../lib/records';
 import type { HealthRecord } from '../../types/database';
 
@@ -17,13 +18,18 @@ export default function RecordScreen() {
   const { snapshot, pet, status } = usePassport(petId);
   const existing = snapshot?.records.find(row => row.id === recordId);
   const router = useRouter();
+  const { status: petsStatus } = usePets();
   const close = () => router.canGoBack() ? router.back() : router.replace('/');
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fafaf9' }}>
       {!pet || status !== 'ready' || (recordId && !existing) ? (
-        <View className="flex-1 justify-center gap-4 px-6">
-          <Text>{status === 'loading' ? 'Loading records…' : 'Connect and refresh the passport to edit this record.'}</Text>
+        <View className="w-full max-w-lg flex-1 justify-center gap-4 self-center px-6">
+          {petId && (pet ? status : petsStatus) === 'loading' ? <Skeleton label="Loading records" /> :
+            <Text className="text-center text-lg font-semibold text-teal-950">
+              {!pet ? 'Choose a pet from My Pets to log a record.' : status !== 'ready'
+                ? 'Connect and refresh the passport to edit this record.' : 'Record unavailable.'}
+            </Text>}
           <Button label="Go back" onPress={close} />
         </View>
       ) : <RecordForm key={recordId ?? petId} petId={petId} existing={existing} close={close} />}

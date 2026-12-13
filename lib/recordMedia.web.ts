@@ -71,3 +71,11 @@ export async function inspectSticker(userId: string, row: HealthRecord, offline:
     reader.readAsDataURL(new Blob([jpeg], { type: 'image/jpeg' }));
   });
 }
+
+
+export async function hasLocalSticker(userId: string, row: HealthRecord) {
+  const path = row.sticker_path;
+  if (!path?.startsWith(userId + '/records/')) return false;
+  const proof = await get<Proof>(userId + '/' + row.pet_id + '/' + path, proofs());
+  return !!proof && proof.bytes.length > 28 && proof.key.algorithm.name === 'AES-GCM' && proof.key.usages.includes('decrypt');
+}

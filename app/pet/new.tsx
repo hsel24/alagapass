@@ -8,7 +8,7 @@ import { Alert } from '../../lib/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '../../components/Avatar';
-import { Button, Choice, Field } from '../../components/ui';
+import { Button, Choice, Field, Skeleton } from '../../components/ui';
 import { avatarUrl } from '../../lib/api/pets';
 import { usePets } from '../../lib/pets';
 import { defaultBreed, validBirthDate } from '../../lib/profile';
@@ -24,8 +24,9 @@ export default function PetScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fafaf9' }}>
       {id && !pet ? (
-        <View className="flex-1 justify-center gap-4 px-6">
-          <Text className="text-center">{status === 'loading' ? 'Loading profile…' : 'Pet profile unavailable.'}</Text>
+        <View className="w-full max-w-lg flex-1 justify-center gap-4 self-center px-6">
+          {status === 'loading' ? <Skeleton label="Loading profile" /> :
+            <Text className="text-center text-lg font-semibold text-teal-950">Pet profile unavailable.</Text>}
           <Button label="Back to pets" onPress={close} />
         </View>
       ) : <PetForm key={id} pet={pet} close={close} />}

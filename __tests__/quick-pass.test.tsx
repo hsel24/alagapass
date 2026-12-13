@@ -24,7 +24,7 @@ const mockSnapshot = { savedAt: pet.created_at, records: [
 jest.mock('../lib/records', () => ({
   usePassport: () => ({ offline: true, status: 'offline', snapshot: mockSnapshot }),
 }));
-jest.mock('../lib/recordMedia', () => ({ passportAvatar: jest.fn(), inspectSticker: jest.fn() }));
+jest.mock('../lib/recordMedia', () => ({ hasLocalSticker: async () => true, passportAvatar: jest.fn(), inspectSticker: jest.fn() }));
 
 it('restricts the pass to this pet’s newest vaccine entries and only opens a sticker on tap', async () => {
   const close = jest.fn();
@@ -37,11 +37,13 @@ it('restricts the pass to this pet’s newest vaccine entries and only opens a s
   expect(screen.getByText('ACTIVE')).toBeVisible();
   expect(screen.getByText(/Offline/)).toBeVisible();
   expect(screen.queryByText(/private|Other pet|Bravecto|2025/)).toBeNull();
+  expect(await screen.findByText('Saved offline')).toBeVisible();
   expect(inspectSticker).not.toHaveBeenCalled();
   fireEvent.press(screen.getByText('Inspect sticker'));
   expect(await screen.findByLabelText('Vaccine sticker photo')).toBeVisible();
   expect(inspectSticker).toHaveBeenCalledWith(pet.owner_id, shot, true);
   fireEvent.press(screen.getByText('Back to pass'));
+  expect(await screen.findByText('Saved offline')).toBeVisible();
   fireEvent.press(screen.getByLabelText('Close pass'));
   expect(close).toHaveBeenCalled();
 });

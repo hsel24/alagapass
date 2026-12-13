@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import * as api from '../lib/api/records';
 import { PetCache } from '../lib/cache';
-import { dueStatus, latestRecords, manilaToday, validDay } from '../lib/passport';
+import { dueStatus, latestRecords, manilaToday, priorityVaccine, validDay } from '../lib/passport';
 import { Passport } from '../lib/records';
 import type { HealthRecord, Pet } from '../types/database';
 
@@ -106,4 +106,14 @@ it('does not restore records after a late fetch or a removed pet', async () => {
   finish([row]);
   await pending;
   expect(await cache.readRecords('pet')).toBeNull();
+});
+
+
+it('highlights the earliest due vaccine after replacing old doses and ignoring preventives', () => {
+  const latest = { ...row, id: 'new', administered_on: '2027-01-01', next_due_on: '2028-01-01' };
+  const combo = { ...row, id: 'combo', label: '8-in-1', next_due_on: '2027-04-01' };
+  const other = { ...row, category: 'tick_flea' as const, label: 'Bravecto' };
+  expect(priorityVaccine([other, row, combo, latest])).toBe(combo);
+  expect(priorityVaccine([other])).toBeUndefined();
+  expect(priorityVaccine([row, { ...latest, next_due_on: null }])?.id).toBe('new');
 });

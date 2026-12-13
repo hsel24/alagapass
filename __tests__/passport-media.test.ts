@@ -1,5 +1,5 @@
 import { uploadSticker } from '../lib/api/records';
-import { inspectSticker, syncMedia } from '../lib/recordMedia';
+import { hasLocalSticker, inspectSticker, syncMedia } from '../lib/recordMedia';
 import type { Pet } from '../types/database';
 
 // Exercise Expo's AES implementation with Web Crypto in Jest, without native modules.
@@ -31,6 +31,7 @@ jest.mock('expo-file-system', () => ({
   File: class {
     name: string;
     constructor(...parts: string[]) { this.name = parts.at(-1)!; }
+    get size() { return mockFiles.get(this.name)?.byteLength ?? 0; }
     get exists() { return mockFiles.has(this.name); }
     async bytes() { return mockFiles.get(this.name); }
     delete() { mockFiles.delete(this.name); }
@@ -60,10 +61,17 @@ it('uploads ciphertext only, reopens offline with a protected key, and rejects t
     sticker_path: upload.path, sticker_key: upload.key, administered_on: '2026-01-01',
     next_due_on: null, clinic: null, vet: null, notes: null, created_at: pet.created_at,
   };
+  expect(await hasLocalSticker('owner', row)).toBe(false);
   await syncMedia(pet, [row], upload, operation => operation());
   const offline = { ...row, sticker_key: null };
+  expect(await hasLocalSticker('owner', offline)).toBe(true);
+  expect(await hasLocalSticker('other', offline)).toBe(false);
   expect(await inspectSticker('owner', offline, true)).toBe('data:image/jpeg;base64,AQID');
   await expect(inspectSticker('other', offline, true)).rejects.toThrow();
+  const keys = new Map(mockKeys);
+  mockKeys.clear();
+  expect(await hasLocalSticker('owner', offline)).toBe(false);
+  keys.forEach((key, id) => mockKeys.set(id, key));
   upload.bytes[0] = upload.bytes[0]! ^ 1;
   await expect(inspectSticker('owner', offline, true)).rejects.toThrow();
 });

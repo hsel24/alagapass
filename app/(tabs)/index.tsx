@@ -4,12 +4,12 @@ import PawPrint from 'lucide-react-native/icons/paw-print';
 import Plus from 'lucide-react-native/icons/plus';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import WifiOff from 'lucide-react-native/icons/wifi-off';
-import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { Alert } from '../../lib/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PetCard } from '../../components/PetCard';
-import { Brand, Button } from '../../components/ui';
+import { Brand, Button, Skeleton, useCardGrid } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { usePets } from '../../lib/pets';
 
@@ -34,12 +34,13 @@ export default function MyPetsScreen() {
     ]);
   }
 
+  const { cellStyle, ...grid } = useCardGrid((snapshot?.pets.length ?? 0) > 1);
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#fafaf9' }}>
-      <FlatList
+      <FlatList key={grid.numColumns} {...grid}
         data={snapshot?.pets ?? []} keyExtractor={pet => pet.id}
         refreshing={loading && !!snapshot} onRefresh={refresh}
-        contentContainerStyle={{ padding: 20, paddingBottom: 36, width: '100%', maxWidth: 680, alignSelf: 'center' }}
         ListHeaderComponent={
           <View className="mb-5 gap-5">
             <View className="flex-row items-center justify-between">
@@ -73,7 +74,7 @@ export default function MyPetsScreen() {
             {!!warning && <Text accessibilityRole="alert" className="text-amber-900">{warning}</Text>}
           </View>
         }
-        ListEmptyComponent={loading ? <ActivityIndicator color="#0f766e" /> : snapshot ? (
+        ListEmptyComponent={loading ? <Skeleton label="Loading pets" /> : snapshot ? (
           <View className="items-center gap-3 rounded-3xl border border-stone-200 bg-white px-6 py-12">
             <View className="mb-2 rounded-full bg-amber-100 p-5">
               <PawPrint color="#92400e" size={34} />
@@ -85,9 +86,11 @@ export default function MyPetsScreen() {
           </View>
         ) : null}
         renderItem={({ item }) => (
-          <PetCard pet={item} onOpen={() => router.push({ pathname: '/pet/[id]', params: { id: item.id } })}
-            onEdit={readOnly || saving ? undefined : () =>
-            router.push({ pathname: '/pet/new', params: { id: item.id } })} />
+          <View style={cellStyle}>
+            <PetCard pet={item} onOpen={() => router.push({ pathname: '/pet/[id]', params: { id: item.id } })}
+              onEdit={readOnly || saving ? undefined : () =>
+                router.push({ pathname: '/pet/new', params: { id: item.id } })} />
+          </View>
         )}
       />
     </SafeAreaView>
