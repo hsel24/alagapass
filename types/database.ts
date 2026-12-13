@@ -1,4 +1,4 @@
-// Public schema through migration 0002. Dates and UUIDs travel as strings.
+// Public schema through migration 0003. Dates and UUIDs travel as strings.
 export interface Pet {
   id: string;
   owner_id: string;
@@ -32,6 +32,12 @@ export interface PetPlace {
   address: string;
   phone: string | null;
   emergency_service: '24/7' | 'after_hours' | 'on_call' | 'none';
+  accepts_gcash: boolean | null;
+  consultation_fee_php: number | null;
+  emergency_fee_php: number | null;
+  fee_note: string | null;
+  spot_type: 'mall' | 'cafe' | 'other' | null;
+  pet_rules: string | null;
   location: {
     type: 'Point';
     coordinates: [longitude: number, latitude: number];

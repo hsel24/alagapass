@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { HealthRecord, Pet } from '../types/database';
 import { presets, validDay } from './passport';
+import { directoryPlace, type PlaceSnapshot } from './radar';
 import { clearMedia } from './recordMedia';
 
 export type RecordSnapshot = { savedAt: string; records: HealthRecord[] };
@@ -89,6 +90,33 @@ export class PetCache {
     return this.pending;
   }
 
+  private get placesKey() {
+    return '@alagapass/places/v1/' + this.userId;
+  }
+
+  async readPlaces(): Promise<PlaceSnapshot | null> {
+    try {
+      const raw = await AsyncStorage.getItem(this.placesKey);
+      if (!raw || this.retired) return null;
+      const data: unknown = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return null;
+      const snapshot = data as Record<string, unknown>;
+      if (snapshot.userId !== this.userId || snapshot.version !== 1 ||
+        typeof snapshot.savedAt !== 'string' || !Number.isFinite(Date.parse(snapshot.savedAt)) ||
+        !Array.isArray(snapshot.places)) return null;
+      return { savedAt: snapshot.savedAt, places: snapshot.places.map(directoryPlace) };
+    } catch {
+      return null;
+    }
+  }
+
+  writePlaces(snapshot: PlaceSnapshot) {
+    // Discard the RPC's distances and proximity ranking along with any extra fields.
+    const places = snapshot.places.map(directoryPlace).sort((a, b) => a.id.localeCompare(b.id));
+    const raw = JSON.stringify({ version: 1, userId: this.userId, savedAt: snapshot.savedAt, places });
+    return this.enqueue(() => AsyncStorage.setItem(this.placesKey, raw));
+  }
+
   private get recordPrefix() {
     return '@alagapass/records/v1/' + this.userId + '/';
   }
@@ -139,6 +167,7 @@ export class PetCache {
     this.retired = true;
     return this.pending.catch(() => {}).then(async () => {
       await AsyncStorage.removeItem(this.key);
+      await AsyncStorage.removeItem(this.placesKey);
       const keys = (await AsyncStorage.getAllKeys()).filter(key => key.startsWith(this.recordPrefix));
       if (keys.length) await AsyncStorage.multiRemove(keys);
       await clearMedia(this.userId);

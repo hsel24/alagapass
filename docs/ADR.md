@@ -41,3 +41,11 @@ These decisions are accepted for v1.0. Record a superseding decision if a constr
 **Decision.** Migration 0002 extends the bucket to accept encrypted files in `<user-id>/records/`. Encode the selected crop as JPEG and encrypt it with a new AES-256-GCM key before upload. Store the key with the owner-restricted health record. On device, keep ciphertext in the account's per-pet document folder and the key in SecureStore. AsyncStorage holds a versioned summary without keys, photos, notes, clinic or vet details. Clear account data on logout and prune removed pets and records.
 
 **Consequence.** Anyone with the link can download the ciphertext. The database and authenticated owner have access to the decryption key. Never put plaintext sticker files in the bucket. Owners must crop out private details because a person viewing Quick-Pass can inspect a vaccine photo. An incomplete media sync requires another online refresh.
+
+## ADR-006 — Nearby places and offline distances
+
+**Context.** A previous search may cover only part of a new area. Its distances can also become misleading after the owner changes the search center.
+
+**Decision.** Migration 0003 adds nullable payment, fee and venue details to the existing authenticated PostGIS function. Query the selected radius in meters and filter the returned directory locally. Store the last successful result per account in AsyncStorage, including public destination coordinates and sync time. Discard the search origin, text, measured distances and distance ordering. Purge the snapshot with the account.
+
+**Consequence.** PostGIS determines online distances. Offline, use great-circle estimates from the current center and flag partial coverage. A search failure preserves the saved set. The directory can reveal the general area searched. A 24/7 listing still requires a call to confirm intake. The [published Pendragon rates](https://www.pendragonvet.com/services.html) and [mall entry guidance](https://philstarlife.com/living/872600-common-pet-policies-ph-malls) are leads for branch verification.

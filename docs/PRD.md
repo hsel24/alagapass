@@ -25,10 +25,11 @@ Open in one tap from the selected passport. Show pet identity, latest vaccine la
 
 ## 3. PostGIS 24/7 vet and pet-friendly spot radar
 
-- Ask for foreground location on demand. Allow a manual search center if permission is denied. Never persist the owner's coordinates. Start at 5 km and allow expanding up to 50 km.
-- Show nearest first with straight-line distance in km, address, service type, contact when available and verification status. Filter by vets, 24/7 emergency care or pet-friendly spots. Separate after-hours and on-call listings from 24/7 results.
+- Start at 5 km around Mandaluyong. Offer foreground location on demand and a manual center picker. Fall back to Mandaluyong on permission denial or unavailable GPS. Never persist the owner's coordinates. Allow expanding up to 50 km.
+- Show nearest first with straight-line distance in km, address, service type, contact when available and verification status. Search by name or address. Offer All, 24/7 Emergency Vet, Regular Vet, Mall / Cafe and Accepts GCash. Label on-call and after-hours services separately under Regular Vet.
+- Show PHP consultation and emergency fees or venue entry rules when known. Only show the GCash badge and filter match for explicit acceptance. Missing payment data means unknown.
 - Show “Call first” for vets and a reminder to check venue rules for spots. Offer Waze and Google Maps. Provide a copyable address if handoff fails.
-- Handle permission denial, offline, retry and zero matches explicitly. Never infer live intake from a service label. Review seed pins, phone numbers, hours and admission policies before launch.
+- Label saved results with their timestamp and limited coverage. Recalculate approximate offline distances from the selected center. Handle permission denial, offline, retry and zero matches explicitly. Never infer live intake from a service label. Review seed pins, phone numbers, hours and admission policies before launch.
 
 **Acceptance** — From a Mandaluyong test point, verify increasing distance, radius exclusion and the emergency-only filter. Deny location access and repeat with a manual center. Test dialer and directions on both platforms.
 
