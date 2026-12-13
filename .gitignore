@@ -1,0 +1,30 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+credentials.json
+
+# Expo, Metro and Node
+node_modules/
+.expo/
+.expo-shared/
+expo-env.d.ts
+.metro-health-check*
+dist/
+web-build/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# Workstation files
+.DS_Store
+Thumbs.db
