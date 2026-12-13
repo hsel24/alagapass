@@ -20,7 +20,7 @@ const examples = [
   {
     title: 'Offline vaccine passport', short: 'Vaccines', Icon: BookHeart,
     tint: '#ffefce', ink: '#914711', heading: 'Luna’s vaccine history',
-    detail: 'Check the next date from your vet’s card, even without a signal. Keep the web tab open.',
+    detail: 'Sync before you leave and check the next date from your vet’s card, even without a signal.',
     lines: [['5-in-1 sticker', 'Saved offline'], ['Next visit', '18 Aug 2027']],
     note: 'Saved copy · Reconnect to edit',
   },

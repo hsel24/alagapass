@@ -17,11 +17,12 @@
   - `EXPO_PUBLIC_SUPABASE_URL` — HTTPS project origin.
   - `EXPO_PUBLIC_SUPABASE_ANON_KEY` — publishable key or legacy anon JWT.
 - [Expo embeds public variables](https://docs.expo.dev/guides/environment-variables/) in the client. Never use a secret key, service-role key or database password. Rebuild after changing either value.
-- Run `npx tsc --noEmit`, `npx expo lint`, `npm test` and `npm run build:web`. The build checks the public configuration before running `npx expo export --platform web`.
+- Run `npx tsc --noEmit`, `npx expo lint`, `npm test` and `npm run build:web`. The build checks the public configuration before running `npx expo export --platform web` and generates `dist/sw.js` from the exported files. Publish the entire output together. Serve `/sw.js` as JavaScript with revalidation and avoid rewriting or injecting content into the built HTML and assets.
 - Keep the repository's `vercel.json` settings. Vercel serves the [single-page export](https://docs.expo.dev/guides/publishing-websites/) from `dist` and [rewrites browser routes](https://vercel.com/kb/guide/why-is-my-deployed-project-giving-404) to `/index.html`. Test a preview first, then deploy the tested commit to Production.
 
 ## Verify on HTTPS
 
 - Visit `/` while signed out and check Get Started opens sign-up. Refresh `/login` and a signed-out `/radar` link. Both should show sign-in. Sign in and refresh `/radar`, `/pet/<owned-pet-id>` and `/record/new?petId=<owned-pet-id>`. Check that styles and scripts load.
-- Sync a test pet, sticker and radar search. Keep the tab open, go offline and check read-only Quick-Pass, sticker inspection and cached results. Reconnect, sign out and verify the second account sees no first-account data. A fresh offline page load needs the web app shell and is outside this export.
+- Visit online and wait for the service worker to activate. Confirm the `alagapass-shell-` cache has only `/`, hashed CSS, JS, fonts and images. Check that Supabase and callback URLs are absent. A waiting update activates when the previous tabs close.
+- Sync a test pet, sticker and Radar search. Go offline, close the tab and open the same origin again. Reload `/radar` and `/pet/<owned-pet-id>`. Verify read-only dates and sticker inspection. Reconnect, sign out, then reopen offline and check that only the public experience remains. Test a second account for isolation. A first visit, an expired session or cleared storage may require reconnecting.
 - On a phone, allow GPS, deny it, then verify manual area selection and the Waze and Google Maps links. If a release fails, restore the previous Vercel deployment and review database compatibility separately.

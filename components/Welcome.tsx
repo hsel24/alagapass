@@ -1,5 +1,6 @@
 import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
 import { useFonts } from 'expo-font';
+import { useNetworkState } from 'expo-network';
 import { useRouter } from 'expo-router';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
@@ -25,7 +26,7 @@ const steps = [
 ];
 
 const questions = [
-  ['What works offline?', 'Sync your pets and records before leaving home. Look for “Saved offline” beside each sticker. On the web, keep the tab open. Changes and first loads need a connection.'],
+  ['What works offline?', 'Sync your pets and records before leaving home. Look for “Saved offline” beside each sticker. Stay signed in on this device. Supported browsers can reopen saved records offline after the first online visit. Sign-in and changes need a connection.'],
   ['Will every venue accept Quick-Pass?', 'Each venue sets its own rules. The pass shows records you enter. Check ahead and bring the original card if required.'],
   ['How do I find an emergency vet?', 'Open Vet & Spot Radar, choose an area or use your location, then filter for 24/7 Emergency Vet. Call first to confirm availability and fees.'],
 ];
@@ -41,6 +42,7 @@ export function PetIllustration() {
 }
 
 export function Welcome() {
+  const { isConnected } = useNetworkState();
   const { width } = useWindowDimensions();
   const wide = width >= 860;
   const small = width < 680;
@@ -69,6 +71,11 @@ export function Welcome() {
   );
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fffdf8' }}>
+      {Platform.OS === 'web' && isConnected === false && (
+        <Text accessibilityRole="alert" className="bg-amber-100 px-4 py-2 text-center text-amber-950">
+          You’re offline. Reconnect to sign in or create a pet passport.
+        </Text>
+      )}
       <View className="border-b border-teal-900/10 bg-white">
         <View className="w-full flex-row items-center justify-between self-center px-5 py-4" style={{ maxWidth: pageWidth }}>
           <Brand />

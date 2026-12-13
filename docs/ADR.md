@@ -54,7 +54,7 @@ These decisions are accepted for v1.0. Record a superseding decision if a constr
 
 **Decision.** Publish a single Expo Router SPA over HTTPS using the [Vercel deployment guide](DEPLOYMENT.md). Serve existing files first and fall back to the app shell for route requests. Keep access checks in Supabase RLS and use protected routes for navigation.
 
-**Offline behavior.** Web uses the same account-scoped summaries as mobile. Browser IndexedDB stores encrypted stickers with non-extractable, decrypt-only Web Crypto keys per owner and pet. Sign-out and record removal purge this cache. Scripts running on the same origin can use these keys, so use a trusted origin and sign out on shared devices. Public avatars rely on the browser cache. Offline reading assumes the tab has loaded online. A service worker is outside this release.
+**Offline behavior.** Web uses the same account-scoped summaries as mobile. Browser IndexedDB stores encrypted stickers with non-extractable, decrypt-only Web Crypto keys per owner and pet. Sign-out and record removal purge this cache. Scripts running on the same origin can use these keys, so use a trusted origin and sign out on shared devices. Public avatars rely on the browser cache. ADR-011 extends offline reading to web reloads after a successful shell installation.
 
 ## ADR-008 — Private weight and expense history
 
@@ -77,3 +77,11 @@ These decisions are accepted for v1.0. Record a superseding decision if a constr
 **Reminders and privacy.** Each event has its own reminder, even for repeat visits. Clear its date to retire the reminder. These are in-app reminders with Manila date boundaries. The cache holds event types and dates, excluding notes, clinic and provider. Event rows cannot attach stickers and are excluded from Quick-Pass. Keep dose and event editing separate.
 
 **Directory.** Count matches within the current search and radius. Treat an unknown payment method as unconfirmed. Show the listing verification date when present and always prompt users to confirm availability or entry rules before travelling.
+
+## ADR-011 — Public web shell and offline reopen
+
+**Decision.** The production web build generates `/sw.js` with a version derived from the worker and the SHA-256 digests of the public root and fingerprinted Expo files. Installation uses an atomic, credential-free download with integrity checks. The worker reads its own cache for those assets. Known Expo Router navigations use the network first and fall back to the same public shell on a network failure. Activation retires only earlier AlagaPass shell caches after old tabs close.
+
+**Privacy.** There are no runtime cache writes. Navigation URLs, callback parameters, Supabase Auth, API and Storage responses, and user photos never enter the shell cache. The JS bundle includes the two intentionally public client settings. The existing session and per-account caches still control access. Sign-out clears personal snapshots and leaves the public shell available.
+
+**Limits.** A first visit requires a connection. Reopening offline requires a successfully installed worker and retained browser storage. A valid restored sign-in and prior sync are needed for private reads. Browsers can evict data. Unsupported or blocked workers leave the online app usable. Changes and new authentication requests require connectivity.

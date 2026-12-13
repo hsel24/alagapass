@@ -100,7 +100,7 @@ export default function MyPetsScreen() {
                 <View className="w-40 self-center"><PetIllustration /></View>
                 <Text accessibilityRole="header" className="text-xl font-extrabold text-teal-950">Heading out with {item.name}?</Text>
                 <Text className="text-base leading-6 text-slate-600">
-                  Open Quick-Pass and check for “Saved offline” beside each sticker. Keep this tab open on the go.
+                  Open Quick-Pass and check for “Saved offline” beside each sticker. Stay signed in on this device.
                 </Text>
                 <Button label="Explore nearby spots" secondary icon={<MapPinned size={19} color="#115e59" />}
                   onPress={() => router.push('/radar')} />

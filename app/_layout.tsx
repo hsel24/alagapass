@@ -2,8 +2,8 @@ import '../global.css';
 
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef } from 'react';
-import { View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Platform, Text, View } from 'react-native';
 
 import { DesktopHeader } from '../components/DesktopHeader';
 import { Skeleton } from '../components/ui';
@@ -55,9 +55,30 @@ function Routes() {
 }
 
 export default function RootLayout() {
+  const [shellError, setShellError] = useState(false);
+  useEffect(() => {
+    if (__DEV__ || Platform.OS !== 'web') return;
+    async function register() {
+      if (navigator.serviceWorker.controller && !navigator.onLine) return;
+      const registration = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
+      const installing = registration.installing;
+      if (!registration.active && installing) {
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'redundant' && !registration.active) setShellError(true);
+        });
+      }
+    }
+    void register().catch(() => setShellError(true));
+  }, []);
+
   return (
     <AuthProvider>
       <StatusBar style="dark" />
+      {shellError && (
+        <Text accessibilityRole="alert" className="bg-amber-100 px-4 py-2 text-center text-amber-950">
+          Offline reopening is unavailable. Keep this tab open and reconnect before reloading.
+        </Text>
+      )}
       <Routes />
     </AuthProvider>
   );

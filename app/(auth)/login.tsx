@@ -1,3 +1,4 @@
+import { useNetworkState } from 'expo-network';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Eye from 'lucide-react-native/icons/eye';
@@ -15,6 +16,8 @@ export default function LoginScreen() {
   const { authenticate, notice, callback, dismiss } = useAuth();
   const router = useRouter();
   const params = useLocalSearchParams<{ mode?: string }>();
+  const { isConnected } = useNetworkState();
+  const offline = Platform.OS === 'web' && isConnected === false;
   const wide = useWindowDimensions().width >= 920;
   const [mode, setMode] = useState<'signin' | 'signup'>(params.mode === 'signup' ? 'signup' : 'signin');
   const reset = callback && typeof callback === 'object' ? callback : null;
@@ -38,6 +41,7 @@ export default function LoginScreen() {
   }
 
   async function send(action: 'reset' | 'resend') {
+    if (offline || busy) return;
     setMessage('');
     setError('');
     dismiss();
@@ -59,7 +63,7 @@ export default function LoginScreen() {
 
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   async function submit() {
-    if (busy) return;
+    if (busy || offline) return;
     setError('');
     setMessage('');
     if (reset ? !password || password !== repeat : !validEmail || !password) {
@@ -112,6 +116,11 @@ export default function LoginScreen() {
                     {reset ? 'Choose a password you haven’t used before.' : signup ? 'Keep your pets’ profiles together, even offline.' : 'Sign in to see your pets and their passes.'}
                   </Text>
                 </View>
+                {offline && (
+                  <Text accessibilityRole="alert" className="rounded-xl bg-amber-100 p-3 leading-5 text-amber-950">
+                    You’re offline. Reconnect to sign in, create an account or reset your password.
+                  </Text>
+                )}
                 {!reset && <>
                   <View className="flex-row rounded-2xl bg-stone-100 p-1">
                     <Choice label="Sign In" selected={!signup} disabled={busy} onPress={() => switchMode('signin')} />
@@ -135,7 +144,7 @@ export default function LoginScreen() {
                 {callback === 'confirmed' && <Text accessibilityRole="alert" className="text-teal-800">Email confirmed. Sign in to continue.</Text>}
                 {!!message && <Text accessibilityRole="alert" className="rounded-xl bg-teal-50 p-3 text-teal-900">{message}</Text>}
                 {!!(error || notice) && <Text accessibilityRole="alert" className="rounded-xl bg-red-50 p-3 text-red-800">{error || notice}</Text>}
-                <Button label={reset ? 'Update password' : signup ? 'Create account' : 'Sign in'} busy={busy} onPress={submit} />
+                <Button label={reset ? 'Update password' : signup ? 'Create account' : 'Sign in'} busy={busy} disabled={offline} onPress={submit} />
                 <View className="flex-row flex-wrap items-center justify-between gap-1">
                   {reset ? (
                     <Pressable accessibilityRole="button" disabled={busy} className="min-h-11 justify-center" onPress={() => switchMode('signin')}>
@@ -144,11 +153,11 @@ export default function LoginScreen() {
                   ) : (
                     <>
                       {!signup && <Pressable accessibilityRole="button" className="min-h-11 justify-center active:opacity-60"
-                        disabled={busy} onPress={() => send('reset')}>
+                        disabled={busy || offline} onPress={() => send('reset')}>
                         <Text className="font-bold text-teal-800">Forgot password?</Text>
                       </Pressable>}
                       <Pressable accessibilityRole="button" className="min-h-11 justify-center active:opacity-60"
-                        disabled={busy} onPress={() => send('resend')}>
+                        disabled={busy || offline} onPress={() => send('resend')}>
                         <Text className="font-bold text-teal-800">Resend confirmation</Text>
                       </Pressable>
                     </>
