@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "AlagaPass",
+    "slug": "alagapass",
+    "version": "1.0.0",
+    "scheme": "alagapass",
+    "platforms": ["ios", "android"],
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo for your pet's public avatar.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Find nearby vets and pet-friendly places while you use AlagaPass."
+        }
+      ]
+    ]
+  }
+}
