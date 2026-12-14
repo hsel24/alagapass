@@ -1,6 +1,5 @@
-import PawPrint from 'lucide-react-native/icons/paw-print';
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, Text, TextInput, View, useWindowDimensions, type TextProps, type TextInputProps } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, Text, TextInput, View, useWindowDimensions, type TextProps, type TextInputProps } from 'react-native';
 
 import { md, lg } from '../lib/breakpoints.json';
 
@@ -24,9 +23,9 @@ export function layoutForWidth(width: number) {
 }
 
 export function useLayout() {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const { mobile, desktop } = layoutForWidth(width);
-  return { width, mobile, desktop, topNav: !mobile };
+  return { width, height, mobile, desktop, topNav: !mobile };
 }
 
 export function Brand({ inverse = false }: { inverse?: boolean }) {
@@ -34,9 +33,7 @@ export function Brand({ inverse = false }: { inverse?: boolean }) {
   const tint = inverse ? '#99f6e4' : '#087568';
   return (
     <View className="flex-row items-center gap-2">
-      <View style={{ transform: [{ rotate: '-14deg' }] }}>
-        <PawPrint size={34} strokeWidth={1.7} color={tint} fill={tint} />
-      </View>
+      <Image source={require('../assets/favicon.png')} accessible={false} style={{ width: 36, height: 36 }} />
       <Text className={`text-xl tracking-tight md:text-2xl ${ready ? 'font-display' : 'font-black'} ${inverse ? 'text-white' : 'text-ink'}`}>
         Alaga<Text style={{ color: tint }}>Pass</Text>
       </Text>
@@ -62,14 +59,21 @@ export function Button({ label, onPress, disabled, busy, icon, secondary }: {
   );
 }
 
-export function Field({ label, trailing, ...props }: TextInputProps & { label: string; trailing?: ReactNode }) {
+export function Field({ label, trailing, variant = 'box', ...props }: TextInputProps & {
+  label: string;
+  trailing?: ReactNode;
+  variant?: 'box' | 'underline';
+}) {
+  const underline = variant === 'underline';
   const [focused, setFocused] = useState(false);
   return (
-    <View className="gap-2">
-      <Text className="font-semibold text-slate-700">{label}</Text>
-      <View className={`min-h-14 flex-row items-center rounded-2xl border bg-white px-4 ${focused ? 'border-teal-700' : 'border-surface-line'}`}>
+    <View className={underline ? 'gap-0.5' : 'gap-2'}>
+      <Text className={`text-sm font-semibold ${focused ? 'text-brand-dark' : 'text-ink-muted'}`}>{label}</Text>
+      <View className={`flex-row items-center ${underline
+        ? 'ap-underline border-b-2' : 'rounded-2xl border bg-white px-4'} ${focused
+        ? 'border-brand' : underline ? 'border-[#a5b8b2]' : 'border-surface-line'}`}>
         <TextInput accessibilityLabel={label} placeholderTextColor="#64748b"
-          className="min-h-14 flex-1 py-3 text-base text-slate-900" {...props}
+          className={`flex-1 bg-transparent py-3 text-base text-ink ${underline ? 'min-h-12' : 'min-h-14'}`} {...props}
           onFocus={event => { setFocused(true); props.onFocus?.(event); }}
           onBlur={event => { setFocused(false); props.onBlur?.(event); }} />
         {trailing}
@@ -109,7 +113,7 @@ export function Skeleton({ label }: { label: string }) {
 function ListSkeleton({ places = false }: { places?: boolean }) {
   return (
     <View accessible accessibilityLabel={places ? 'Loading places' : 'Loading pets'} accessibilityState={{ busy: true }}
-      className="gap-5 lg:flex-row">
+      className="ap-loading gap-5 lg:flex-row">
       {[0, 1].map(key => (
         <View key={key} className="gap-4 rounded-3xl border border-surface-line bg-surface p-5 lg:flex-1">
           {places ? <>
@@ -148,7 +152,7 @@ export function RadarListSkeleton() {
 
 export function PassportSkeleton({ timeline = false }: { timeline?: boolean }) {
   return (
-    <View accessible accessibilityLabel={timeline ? 'Loading timeline' : 'Loading profile'} accessibilityState={{ busy: true }} className="gap-4">
+    <View accessible accessibilityLabel={timeline ? 'Loading timeline' : 'Loading profile'} accessibilityState={{ busy: true }} className="ap-loading gap-4">
       {!timeline && <View className="h-48 rounded-3xl bg-teal-100" />}
       {[1, 2].map(i => (
         <View key={i} className="gap-4 rounded-3xl bg-surface p-5">

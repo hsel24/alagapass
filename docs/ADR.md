@@ -80,7 +80,7 @@ These decisions are accepted for v1.0. Record a superseding decision if a constr
 
 ## ADR-011 — Public web shell and offline reopen
 
-**Decision.** The production web build generates `/sw.js` with a version derived from the worker and the SHA-256 digests of the public root and fingerprinted Expo files. Installation uses an atomic, credential-free download with integrity checks. The worker reads its own cache for those assets. Known Expo Router navigations use the network first and fall back to the same public shell on a network failure. Activation retires only earlier AlagaPass shell caches after old tabs close.
+**Decision.** The production web build generates `/sw.js` with a version derived from the worker and the SHA-256 digests of the public root, the Expo-generated `/favicon.ico` and fingerprinted Expo files. The icon is the only fixed-name asset allowed alongside the root. Installation uses an atomic, credential-free download with integrity checks. The worker reads its own cache for those assets. Known Expo Router navigations use the network first and fall back to the same public shell on a network failure. Activation retires only earlier AlagaPass shell caches after old tabs close.
 
 **Privacy.** There are no runtime cache writes. Navigation URLs, callback parameters, Supabase Auth, API and Storage responses, and user photos never enter the shell cache. The JS bundle includes the two intentionally public client settings. The existing session and per-account caches still control access. Sign-out clears personal snapshots and leaves the public shell available.
 

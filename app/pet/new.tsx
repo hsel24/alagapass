@@ -5,6 +5,7 @@ import X from 'lucide-react-native/icons/x';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Alert } from '../../lib/alert';
+import { sage } from '../../lib/surfaces.json';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '../../components/Avatar';
@@ -23,7 +24,7 @@ export default function PetScreen() {
   const close = () => router.canGoBack() ? router.back() : router.replace('/');
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fafaf9' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: sage }}>
       {id && !pet ? (
         <View className="w-full max-w-lg flex-1 justify-center gap-4 self-center px-6">
           {status === 'loading' ? <Skeleton label="Loading profile" /> :

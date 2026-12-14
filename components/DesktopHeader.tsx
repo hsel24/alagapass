@@ -5,6 +5,7 @@ import PawPrint from 'lucide-react-native/icons/paw-print';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { linen } from '../lib/surfaces.json';
 import { Alert } from '../lib/alert';
 import { useAuth } from '../lib/auth';
 import { usePets } from '../lib/pets';
@@ -44,7 +45,7 @@ export function DesktopHeader() {
   const passport = path.startsWith('/pet/') && path !== '/pet/new';
   if (!topNav || !(passport || path === '/' || path === '/radar')) return null;
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ backgroundColor: 'white' }}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ backgroundColor: linen }}>
       <View style={{ maxWidth: pageWidth }} className="w-full flex-row items-center justify-between self-center border-b border-surface-line px-5 py-2 lg:py-4">
         <Link href="/" asChild>
           <Pressable accessibilityRole="link" accessibilityLabel="AlagaPass home"><Brand /></Pressable>

@@ -4,7 +4,7 @@ import ArrowRight from 'lucide-react-native/icons/arrow-right';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import IdCard from 'lucide-react-native/icons/id-card';
-import MapPinned from 'lucide-react-native/icons/map-pinned';
+import PawPrint from 'lucide-react-native/icons/paw-print';
 import Menu from 'lucide-react-native/icons/menu';
 import X from 'lucide-react-native/icons/x';
 import Sun from 'lucide-react-native/icons/sun';
@@ -13,23 +13,27 @@ import { Image, Platform, Pressable, ScrollView, Text, View } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { Intro } from './Intro';
 import { FeaturePreview } from './FeaturePreview';
-import { FeatureGrid } from './FeatureGrid';
+import { linen } from '../lib/surfaces.json';
+import { FeatureGrid, OutingGuide } from './FeatureGrid';
 import { Brand, Heading, cardShadow, pageWidth, useLayout } from './ui';
 
 const steps = [
-  { title: 'After the vet visit', Icon: CalendarDays, tint: '#fff0d5', ink: '#92400e',
-    detail: 'Add your pet, copy any due date from the clinic card and crop the photo to just the sticker.' },
-  { title: 'Before a mall trip', Icon: IdCard, tint: '#dff5ed', ink: '#0f766e',
-    detail: 'Sync at home. Check for “Saved offline” beside your sticker, then open Quick-Pass at the gate.' },
-  { title: 'When plans change', Icon: MapPinned, tint: '#eee9ff', ink: '#6847aa',
-    detail: 'Look up a nearby clinic in Radar. Call to confirm they can see your pet before you leave.' },
+  { title: 'Add your pet', Icon: PawPrint, tint: '#def6ec', ink: '#075449',
+    detail: 'Start with a name and species. A photo is optional and anyone with its link can view it.' },
+  { title: 'Log a vaccine', Icon: CalendarDays, tint: '#fff0d5', ink: '#92400e',
+    detail: 'Copy the given date and any due date from the booklet. Crop photos to the sticker so personal details stay out of view.' },
+  { title: 'Check the pass', Icon: IdCard, tint: '#eee9ff', ink: '#59439b',
+    detail: 'Open Quick-Pass, check the dates and try the saved sticker before leaving. Bring the original booklet if the venue requires it.' },
 ];
 
 const questions = [
   ['What works offline?', 'Sync your pets and records before leaving home. Look for “Saved offline” beside each sticker. Stay signed in on this device. Reopening in a browser requires a previous online visit, a saved app and retained browser storage. Sign-in and changes need a connection.'],
   ['What can a guard see?', 'Quick-Pass shows your pet, the latest vaccine dates and the sync time. Sticker photos open on request, so crop out personal details. Contact information, expenses and private notes stay off the pass.'],
   ['Will every venue accept Quick-Pass?', 'Each venue sets its own rules. The pass shows records you enter. Check ahead and bring the original card if required.'],
+  ['Where do follow-ups appear?', 'A recorded follow-up date appears in Upcoming & Overdue Care on the pet’s passport. Open the app to check it. AlagaPass doesn’t send scheduled alerts.'],
+  ['Does Radar need my location?', 'You can choose an area manually. Radar starts in Mandaluyong and only asks for your current location when you tap Use my location.'],
   ['How do I find an emergency vet?', 'Open Vet & Spot Radar, choose an area or use your location, then filter for 24/7 Emergency Vet. Call first to confirm availability and fees.'],
 ];
 
@@ -70,7 +74,10 @@ function Questions() {
 function Steps() {
   return (
     <View className="gap-8 py-12 lg:py-20">
-      <Heading className="text-3xl text-ink md:text-4xl">How it works</Heading>
+      <View className="gap-2">
+        <Text className="text-xs font-extrabold uppercase tracking-widest text-brand-dark">Your first passport</Text>
+        <Heading className="text-3xl text-ink md:text-4xl">How it works</Heading>
+      </View>
       <View className="gap-7 md:flex-row">
         {steps.map(({ title, detail, Icon, tint, ink }, index) => (
           <View key={title} className="gap-3 md:flex-1">
@@ -120,16 +127,18 @@ export function Welcome() {
   ));
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fffdf8' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: linen }}>
       {Platform.OS === 'web' && isConnected === false && (
         <Text accessibilityRole="alert" className="bg-amber-100 px-4 py-2 text-center text-amber-950">
           You’re offline. Reconnect to sign in or create a pet passport.
         </Text>
       )}
       <ScrollView ref={scroll} stickyHeaderIndices={[0]}>
-        <View className="ap-glass bg-cream/95">
+        <View className="ap-glass bg-linen/95">
           <View className="w-full flex-row items-center justify-between self-center px-3 py-3 md:px-5 lg:py-4" style={{ maxWidth: pageWidth }}>
-            <Pressable accessibilityRole="button" accessibilityLabel="AlagaPass home" onPress={() => scrollTo('Home')}><Brand /></Pressable>
+            <Intro stage="brand">
+              <Pressable accessibilityRole="button" accessibilityLabel="AlagaPass home" onPress={() => scrollTo('Home')}><Brand /></Pressable>
+            </Intro>
             {!mobile && <View role="navigation" className="flex-row gap-5 lg:gap-9">{links()}</View>}
             <View className="flex-row items-center gap-2 md:gap-3 lg:gap-5">
               <Pressable accessibilityRole="button" onPress={signin} className="min-h-11 justify-center">
@@ -151,40 +160,43 @@ export function Welcome() {
         </View>
         <View className="ap-sunrise">
           <View className="w-full self-center px-5" style={{ maxWidth: pageWidth }}>
-            <View className="ap-reveal items-center gap-6 pb-8 pt-8 md:flex-row md:gap-0 md:pb-12 lg:pt-12">
-              <View className="w-full items-center md:w-[48%] md:items-start">
-                <View className="mb-5 flex-row items-center gap-2 rounded-full bg-sand px-3 py-2">
-                  <Sun color="#92400e" fill="#ffbd45" size={17} />
-                  <Text className="text-sm font-bold text-amber-900">Made for Filipino furparents</Text>
+            <View className="items-center gap-6 pb-8 pt-8 md:flex-row md:gap-0 md:pb-12 lg:pt-12">
+              <Intro stage="copy" className="w-full md:w-[48%]">
+                <View className="items-center md:items-start">
+                  <View className="mb-5 flex-row items-center gap-2 rounded-full bg-sand px-3 py-2">
+                    <Sun color="#92400e" fill="#ffbd45" size={17} />
+                    <Text className="text-sm font-bold text-amber-900">Made for Filipino furparents</Text>
+                  </View>
+                  <Heading style={{ fontSize: size, lineHeight: size * 1.08, letterSpacing: -size * 0.044, textAlign: mobile ? 'center' : 'left' }}
+                    className="text-ink">Your pet’s records,{'\n'}<Text className="text-brand">ready to show.</Text></Heading>
+                  <View style={{ width: size * 3.6, marginLeft: size * (mobile ? 2.8 : 2.6) }}>
+                    <Svg height={14} width="100%" viewBox="0 0 210 14" accessible={false}>
+                      <Path d="M2 10 Q98 -8 207 7 Q211 10 206 12 Q101 4 3 14 Q-2 13 2 10" fill="#ffbd45" />
+                    </Svg>
+                  </View>
+                  <Text className="mb-7 mt-4 max-w-md text-center text-base leading-6 text-ink-muted md:text-left lg:text-xl lg:leading-8">
+                    Keep vaccine dates and stickers handy, even offline. Show Quick-Pass at the gate or find a nearby vet in Metro Manila.
+                  </Text>
+                  <View className="flex-row flex-wrap items-center justify-center gap-4">
+                    {start(mobile ? 'Get Started' : desktop ? 'Create a passport' : 'Sign up')}
+                    <Pressable accessibilityRole="button" onPress={() => scrollTo('How It Works')}
+                      className="min-h-12 flex-row items-center gap-1 rounded-full px-2">
+                      <Text className="text-base font-bold text-brand-dark">How it works</Text>
+                      <ChevronDown color="#075449" size={18} />
+                    </Pressable>
+                  </View>
                 </View>
-                <Heading style={{ fontSize: size, lineHeight: size * 1.08, letterSpacing: -size * 0.044, textAlign: mobile ? 'center' : 'left' }}
-                  className="text-ink">Your pet’s records,{'\n'}<Text className="text-brand">ready to show.</Text></Heading>
-                <View style={{ width: size * 3.6, marginLeft: size * (mobile ? 2.8 : 2.6) }}>
-                  <Svg height={14} width="100%" viewBox="0 0 210 14" accessible={false}>
-                    <Path d="M2 10 Q98 -8 207 7 Q211 10 206 12 Q101 4 3 14 Q-2 13 2 10" fill="#ffbd45" />
-                  </Svg>
-                </View>
-                <Text className="mb-7 mt-4 max-w-md text-center text-base leading-6 text-ink-muted md:text-left lg:text-xl lg:leading-8">
-                  Keep vaccine dates and stickers handy, even offline. Show Quick-Pass at the gate or find a nearby vet in Metro Manila.
-                </Text>
-                <View className="flex-row flex-wrap items-center justify-center gap-4">
-                  {start(mobile ? 'Get Started' : desktop ? 'Create a passport' : 'Sign up')}
-                  <Pressable accessibilityRole="button" onPress={() => scrollTo('How It Works')}
-                    className="min-h-12 flex-row items-center gap-1 rounded-full px-2">
-                    <Text className="text-base font-bold text-brand-dark">How it works</Text>
-                    <ChevronDown color="#075449" size={18} />
-                  </Pressable>
-                </View>
-              </View>
+              </Intro>
               <View className="w-full items-center md:w-[52%]">
-                <PetIllustration />
-                <View className="w-full md:px-2" style={{ marginTop: -Math.min(68, width * (mobile ? 0.085 : 0.05)) }}>
+                <Intro stage="art" className="w-full"><PetIllustration /></Intro>
+                <Intro stage="preview" className="w-full md:px-2" style={{ marginTop: -Math.min(68, width * (mobile ? 0.085 : 0.05)) }}>
                   <FeaturePreview />
-                </View>
+                </Intro>
               </View>
             </View>
             <View onLayout={e => { positions.current.Features = e.nativeEvent.layout.y; }} className="pt-8">
               <FeatureGrid />
+              <OutingGuide />
             </View>
             <View onLayout={e => { positions.current['How It Works'] = e.nativeEvent.layout.y; }}>
               <Steps />
@@ -210,6 +222,7 @@ export function Welcome() {
               <View className="items-start">
                 <Text className="mb-2 text-xs font-bold uppercase tracking-widest text-teal-200">Explore</Text>
                 {links(true)}
+                <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => scrollTo('Home')}><Text className="font-bold text-white">Back to top</Text></Pressable>
               </View>
               <View className="items-start">
                 <Text className="mb-2 text-xs font-bold uppercase tracking-widest text-teal-200">Account</Text>
@@ -219,7 +232,7 @@ export function Welcome() {
             </View>
             <View className="gap-3 border-t border-teal-800 pt-6 md:flex-row md:justify-between">
               <Text className="max-w-2xl leading-5 text-teal-100 md:flex-1">
-                Owners enter their own records. AlagaPass cannot verify vaccinations or guarantee entry. Directory listings may change. Call first to confirm care or venue rules.
+                Records are owner-entered. AlagaPass cannot verify vaccinations or guarantee entry. A venue may require the original physical booklet. Call first to confirm availability or entry rules.
               </Text>
               <Text className="font-semibold text-teal-100">© {new Date().getFullYear()} AlagaPass</Text>
             </View>

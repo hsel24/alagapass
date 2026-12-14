@@ -11,20 +11,20 @@ import { cardShadow } from './ui';
 // Public examples never read a passport, query the directory or request location.
 const examples = [
   {
-    title: 'Instant Quick-Pass', short: 'Quick-Pass', Icon: IdCard, Portrait: Dog,
+    title: 'Instant Quick-Pass', short: 'Quick-Pass', Icon: IdCard, Portrait: Dog, tone: 'ap-pass bg-teal-950',
     context: 'At the mall gate', heading: 'Luna’s Quick-Pass',
     label: 'Anti-Rabies', value: 'Given 12 Jun 2026',
     note: 'Owner-entered dates · Venue rules apply',
   },
   {
-    title: 'Offline vaccine passport', short: 'Sticker', Icon: WifiOff, Portrait: ShieldCheck,
+    title: 'Offline vaccine passport', short: 'Sticker', Icon: WifiOff, Portrait: ShieldCheck, tone: 'bg-indigo-950',
     context: 'Offline sticker proof', heading: 'Luna’s vaccine history',
     label: '5-in-1 sticker', value: 'Saved offline',
     note: 'Encrypted on this device · Reconnect to edit',
   },
   {
-    title: 'Vet & spot radar', short: 'Radar', Icon: MapPinned, Portrait: MapPinned,
-    context: '24/7 vet & GCash radar', heading: 'Around Mandaluyong',
+    title: 'Vet & spot radar', short: 'Radar', Icon: MapPinned, Portrait: MapPinned, tone: 'ap-editorial bg-teal-deep',
+    context: 'Metro Manila · Vet radar', heading: 'Around Mandaluyong',
     label: '24/7 vet · 1.2 km', value: '₱600 consult · GCash',
     note: 'Call first to confirm availability and fees.',
   },
@@ -35,13 +35,13 @@ export function FeaturePreview() {
   const { Portrait } = current;
   return (
     <View style={cardShadow} className="w-full max-w-md self-center rounded-3xl border border-white bg-white p-1.5">
-      <View accessibilityLiveRegion="polite" className="ap-pass overflow-hidden rounded-[19px] bg-teal-950 p-4">
+      <View accessibilityLiveRegion="polite" className={`overflow-hidden rounded-[19px] p-4 ${current.tone}`}>
         <View key={current.title} className="ap-reveal gap-3">
-          <View className="flex-row items-center gap-3">
+          <View className="flex-row items-center gap-2 md:gap-3">
             <View className="rounded-2xl bg-sand p-2"><Portrait size={26} color="#075449" /></View>
             <View className="flex-1">
-              <Text className="text-xs font-bold text-teal-200">{current.context}</Text>
-              <Text className="text-lg font-extrabold tracking-tight text-white">{current.heading}</Text>
+              <Text className="text-xs font-bold text-teal-100">{current.context}</Text>
+              <Text className="text-base font-extrabold tracking-tight text-white md:text-lg">{current.heading}</Text>
             </View>
             <Text className="rounded-full bg-white/15 px-2 py-1 text-xs font-semibold text-white">Sample</Text>
           </View>

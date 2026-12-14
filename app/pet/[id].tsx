@@ -5,6 +5,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Alert } from '../../lib/alert';
+import { sage } from '../../lib/surfaces.json';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '../../components/Avatar';
@@ -47,7 +48,7 @@ export default function PassportScreen() {
   }
 
   return (
-    <SafeAreaView edges={topNav ? ['bottom', 'left', 'right'] : undefined} style={{ flex: 1, backgroundColor: '#fafaf9' }}>
+    <SafeAreaView edges={topNav ? ['bottom', 'left', 'right'] : undefined} style={{ flex: 1, backgroundColor: sage }}>
       <ScrollView className="ap-canvas">
         <View className="ap-reveal w-full self-center gap-5 px-5 pb-10 pt-2" style={{ maxWidth: desktop && pet ? pageWidth : 576 }}>
           <Pressable accessibilityRole="button" onPress={back} className="min-h-12 flex-row items-center gap-2 self-start">

@@ -6,6 +6,7 @@ import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Keyboard, Pressable, Text, TextInput, View } from 'react-native';
+import { sage } from '../../lib/surfaces.json';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlaceCard } from '../../components/PlaceCard';
@@ -56,7 +57,7 @@ function Radar({ cache }: { cache: PetCache }) {
   const { cellStyle, ...grid } = useCardGrid();
 
   return (
-    <SafeAreaView edges={topNav ? ['bottom', 'left', 'right'] : ['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#fafaf9' }}>
+    <SafeAreaView edges={topNav ? ['bottom', 'left', 'right'] : ['top', 'left', 'right']} style={{ flex: 1, backgroundColor: sage }}>
       <FlatList ref={list} className="ap-canvas" key={grid.numColumns} {...grid}
         data={matches} keyExtractor={item => item.id}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"

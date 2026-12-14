@@ -26,7 +26,7 @@ input:focus-visible, textarea:focus-visible {
     -webkit-font-smoothing: antialiased;
   }
   .ap-glass {
-    background-color: rgba(255,253,248,.89);
+    background-color: rgba(246,244,238,.88);
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
     box-shadow: 0 1px 0 rgba(7,60,57,.08);
@@ -41,16 +41,43 @@ input:focus-visible, textarea:focus-visible {
       linear-gradient(115deg, #032c2b, #074941);
   }
   .ap-sunrise {
-    background-image: radial-gradient(ellipse 48% 570px at 82% 260px, #cdf4e5, transparent),
-      radial-gradient(ellipse 50% 640px at 0 220px, #fff1d6, transparent);
+    background-image: radial-gradient(ellipse 54% 590px at 80% 250px, #ccecdfa6, transparent),
+      radial-gradient(ellipse 54% 600px at 0 190px, #ffdfae66, transparent),
+      radial-gradient(#093d3610 .8px, transparent 1px);
+    background-size: auto, auto, 20px 20px;
   }
   .ap-canvas {
-    background-image: radial-gradient(#0f766e09 1px, transparent 1px),
-      linear-gradient(150deg, #e5f6ef, #fafaf9 46%, #fff8eb);
-    background-size: 18px 18px, auto;
+    background-image: radial-gradient(#0f554d0d .9px, transparent 1px),
+      linear-gradient(140deg, #d9ede59c, #f1f5f3 46%, #f6f4ee);
+    background-size: 20px 20px, auto;
+  }
+  .ap-editorial {
+    background-image: radial-gradient(#b1efdc20 1px, transparent 1px),
+      radial-gradient(ellipse 78% 70% at 72% 68%, #288c78, transparent),
+      linear-gradient(150deg, #082f30, #075449);
+    background-size: 22px 22px, auto, auto;
+  }
+  .ap-underline input:focus-visible {
+    outline: none;
+  }
+  .ap-underline:focus-within {
+    border-bottom-color: #087568;
+    box-shadow: 0 2px 0 #08756833;
   }
 }
 
+@keyframes ap-emblem {
+  from { transform: scale(.92) rotate(-6deg); }
+  65% { transform: scale(1.025) rotate(1deg); }
+  to { transform: scale(1) rotate(0); }
+}
+@keyframes ap-open {
+  from { opacity: .35; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ap-breathe {
+  50% { opacity: .62; }
+}
 @keyframes ap-enter {
   from { opacity: 0; transform: translateY(9px); }
   to { opacity: 1; transform: translateY(0); }
@@ -60,6 +87,15 @@ input:focus-visible, textarea:focus-visible {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .ap-intro-brand { animation: ap-emblem 460ms ease-out; transform-origin: left center; }
+  .ap-intro-copy { animation: ap-open 440ms cubic-bezier(.2,.7,.25,1) 65ms backwards; }
+  .ap-intro-art { animation: ap-open 490ms cubic-bezier(.2,.7,.25,1) 125ms backwards; }
+  .ap-intro-preview { animation: ap-open 470ms cubic-bezier(.2,.7,.25,1) 215ms backwards; }
+  .ap-intro-copy:focus-within, .ap-intro-preview:focus-within, .ap-intro-brand:focus-within {
+    animation: none;
+  }
+  .ap-loading { animation: ap-breathe 1.35s ease-in-out 3; }
+  .ap-underline { transition: border-color 180ms ease, box-shadow 180ms ease; }
   .ap-reveal { animation: ap-enter 350ms ease-out; }
   .ap-foil { animation: ap-sheen 2.8s ease-in-out alternate 2; }
   .ap-card, [role="button"], [role="link"], [role="tab"] {

@@ -5,6 +5,7 @@ import Images from 'lucide-react-native/icons/images';
 import X from 'lucide-react-native/icons/x';
 import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { sage } from '../../lib/surfaces.json';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DateField } from '../../components/DateField';
@@ -23,7 +24,7 @@ export default function RecordScreen() {
   const close = () => router.canGoBack() ? router.back() : router.replace('/');
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fafaf9' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: sage }}>
       {!pet || status !== 'ready' || (recordId && !existing) ? (
         <View className="w-full max-w-lg flex-1 justify-center gap-4 self-center px-6">
           {petId && (pet ? status : petsStatus) === 'loading' ? <Skeleton label="Loading records" /> :

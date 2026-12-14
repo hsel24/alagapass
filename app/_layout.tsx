@@ -24,7 +24,7 @@ function Routes() {
   }, [account, callback, router]);
   if (account === undefined) {
     return (
-      <View className="flex-1 items-center justify-center bg-stone-50">
+      <View className="flex-1 items-center justify-center bg-linen px-5">
         <Skeleton label="Restoring session" />
       </View>
     );

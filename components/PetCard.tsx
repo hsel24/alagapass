@@ -1,3 +1,4 @@
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import BookHeart from 'lucide-react-native/icons/book-heart';
 import IdCard from 'lucide-react-native/icons/id-card';
 import Pencil from 'lucide-react-native/icons/pencil';
@@ -13,7 +14,8 @@ import { Avatar } from './Avatar';
 import { QuickPassModal } from './QuickPassModal';
 import { VaccineBadge } from './VaccineBadge';
 
-export function PetCard({ pet, onEdit, onOpen }: {
+export function PetCard({ pet, onEdit, onOpen, wide }: {
+  wide?: boolean;
   pet: Pet;
   onEdit?: () => void;
   onOpen: () => void;
@@ -23,8 +25,8 @@ export function PetCard({ pet, onEdit, onOpen }: {
   const [show, setShow] = useState(false);
 
   return (
-    <View style={cardShadow} className="ap-card mb-5 flex-1 gap-5 rounded-3xl border border-surface-line bg-surface p-5 lg:p-6">
-      <View className="flex-row items-center gap-3">
+    <View style={cardShadow} className={`ap-card mb-5 flex-1 gap-5 rounded-3xl border border-surface-line bg-surface p-5 lg:p-6 ${wide ? 'flex-row items-center' : ''}`}>
+      <View className={`flex-row items-center gap-3 ${wide ? 'flex-1' : ''}`}>
         <Avatar uri={passportAvatar(pet)} species={pet.species} />
         <Pressable accessibilityRole="button" accessibilityLabel={`Open ${pet.name}’s passport`} onPress={onOpen}
           className="flex-1 items-start gap-1">
@@ -36,13 +38,17 @@ export function PetCard({ pet, onEdit, onOpen }: {
         </Pressable>
         {onEdit && (
           <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${pet.name}`}
-            className="self-start rounded-full border border-surface-line bg-white p-3" hitSlop={5} onPress={onEdit}>
+            className="min-h-11 min-w-11 items-center justify-center self-start rounded-full border border-surface-line bg-white p-3" hitSlop={5} onPress={onEdit}>
             <Pencil color="#115e59" size={18} />
           </Pressable>
         )}
       </View>
-      <View className="flex-row flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface-muted p-4">
+      <View className={`flex-row flex-wrap items-center justify-between gap-2 rounded-2xl bg-sage p-4 ${wide ? 'flex-1' : ''}`}>
         <View className="min-w-28 flex-1 gap-1">
+          <View className="flex-row items-center gap-1.5">
+            <CalendarDays size={15} color="#075449" />
+            <Text className="text-xs font-bold uppercase tracking-wide text-brand-dark">Vaccines</Text>
+          </View>
           {snapshot && status !== 'ready' && <Text className="text-xs font-bold text-amber-800">Saved copy</Text>}
           <Text className="text-base font-bold text-ink">{vaccine?.label ?? (snapshot ? 'No vaccines logged' :
             status === 'loading' ? 'Checking vaccines…' : 'Vaccine history unavailable')}</Text>
@@ -51,9 +57,9 @@ export function PetCard({ pet, onEdit, onOpen }: {
         </View>
         {vaccine && <VaccineBadge nextDueOn={vaccine.next_due_on} />}
       </View>
-      <View className="mt-auto flex-row flex-wrap gap-2">
+      <View className={`flex-row flex-wrap gap-2 ${wide ? 'w-[30%]' : 'mt-auto'}`}>
         <Pressable accessibilityRole="button" onPress={onOpen}
-          className="min-w-28 flex-1 items-center gap-1 rounded-2xl bg-mint-soft py-3 active:bg-teal-100">
+          className="min-w-28 flex-1 items-center gap-1 rounded-2xl border border-teal-800/15 bg-mint-soft py-3 active:bg-teal-100">
           <BookHeart color="#115e59" size={20} />
           <Text className="text-base font-bold text-teal-900">Passport</Text>
           <Text className="text-xs text-teal-800">View records</Text>

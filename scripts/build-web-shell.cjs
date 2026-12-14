@@ -6,9 +6,9 @@ const path = require('node:path');
 
 const hash = data => createHash('sha256').update(data).digest('base64');
 
-// Only Metro's fingerprinted web output. Never include public/ copies, maps or metadata.
+// Only Expo’s generated icon and fingerprinted Metro assets. No general public/ glob.
 function isStaticFile(file) {
-  return /^_expo\/static\/(?:js\/[\w/-]+-[a-f0-9]{32}\.js|css\/[\w/-]+-[a-f0-9]{32}\.css)$/.test(file) ||
+  return file === 'favicon.ico' || /^_expo\/static\/(?:js\/[\w/-]+-[a-f0-9]{32}\.js|css\/[\w/-]+-[a-f0-9]{32}\.css)$/.test(file) ||
     /^assets\/(?:assets|node_modules)\/(?:[\w@-]+\/)*[\w.-]+\.[a-f0-9]{32}(?:@\dx)?\.(?:png|jpe?g|webp|svg|ttf|woff2?)$/.test(file);
 }
 
@@ -34,7 +34,7 @@ function buildShell(dir) {
     if (!files[url]) throw new Error('Missing fingerprinted asset: ' + url);
   }
   const links = Array.from(html.matchAll(/(?:src|href)="(\/[^"]+)"/g), match => match[1]);
-  if (!links.some(url => url.endsWith('.js')) || !links.some(url => url.endsWith('.css')) ||
+  if (!links.includes('/favicon.ico') || !links.some(url => url.endsWith('.js')) || !links.some(url => url.endsWith('.css')) ||
       links.some(url => !files[url])) throw new Error('Missing or unexpected web shell dependency.');
   const worker = readFileSync(path.join(__dirname, 'shell-worker.js'), 'utf8');
   const manifest = JSON.stringify(files, null, 2);

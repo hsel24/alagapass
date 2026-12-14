@@ -3,12 +3,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PetIllustration } from '../../components/Welcome';
-import { Brand, Button, Choice, Field, Heading, cardShadow, useLayout } from '../../components/ui';
+import { Brand, Button, Choice, Field, Heading, useLayout } from '../../components/ui';
+import { linen } from '../../lib/surfaces.json';
 import { useAuth } from '../../lib/auth';
 import { changePassword, requestEmail } from '../../lib/recovery';
 
@@ -18,7 +20,7 @@ export default function LoginScreen() {
   const params = useLocalSearchParams<{ mode?: string }>();
   const { isConnected } = useNetworkState();
   const offline = Platform.OS === 'web' && isConnected === false;
-  const { desktop: wide } = useLayout();
+  const { desktop: wide, height } = useLayout();
   const [mode, setMode] = useState<'signin' | 'signup'>(params.mode === 'signup' ? 'signup' : 'signin');
   const reset = callback && typeof callback === 'object' ? callback : null;
   const [repeat, setRepeat] = useState('');
@@ -88,26 +90,44 @@ export default function LoginScreen() {
     }
   }
 
+  const home = (
+    <Pressable accessibilityRole="button" accessibilityLabel="Back to home" disabled={busy}
+      className="min-h-12 flex-row items-center gap-3 self-start active:opacity-60"
+      onPress={() => { dismiss(); router.replace('/'); }}>
+      <ArrowLeft color={wide ? '#ccfbf1' : '#115e59'} size={20} /><Brand inverse={wide} />
+    </Pressable>
+  );
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fffdf8' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: linen }}>
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView className="ap-sunrise" keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
-          <View className="ap-reveal w-full self-center px-5 py-6" style={{ maxWidth: wide ? 1060 : 540 }}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Back to home" disabled={busy}
-              className="mb-5 min-h-12 flex-row items-center gap-3 self-start active:opacity-60"
-              onPress={() => { dismiss(); router.replace('/'); }}>
-              <ArrowLeft color="#115e59" size={20} /><Brand />
-            </Pressable>
-            <View style={{ flexDirection: wide ? 'row' : 'column', alignItems: 'center', gap: 48 }}>
-              {wide && (
-                <View className="flex-1 items-center gap-6">
-                  <PetIllustration />
-                  <Text className="max-w-sm text-center text-2xl font-extrabold tracking-tight text-teal-950">
-                    From the clinic to the mall, take their records with you.
-                  </Text>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+          <View className="w-full grow lg:flex-row">
+            {wide && (
+              <View className="ap-editorial w-1/2 items-center bg-teal-950 px-10 py-8">
+                <View className="w-full max-w-xl grow gap-5">
+                  {home}
+                  <View className="ap-reveal grow justify-center gap-6">
+                    <View className="gap-3">
+                      <Text className="text-xs font-bold uppercase tracking-widest text-teal-200">Pet passport · Philippines</Text>
+                      <Heading className="text-4xl leading-tight text-white xl:text-5xl">Pet records for every outing.</Heading>
+                    </View>
+                    <View className="w-full self-center" style={{ maxWidth: Math.max(280, height * 0.61) }}>
+                      <PetIllustration />
+                    </View>
+                    <View className="flex-row items-center gap-3 rounded-2xl border border-white/20 bg-teal-950/60 p-4">
+                      <ShieldCheck size={26} color="#99f6e4" />
+                      <Text className="flex-1 text-base leading-6 text-teal-50">
+                        Show vaccine dates with Quick-Pass. Your notes, care expenses and emergency contacts stay private.
+                      </Text>
+                    </View>
+                  </View>
                 </View>
-              )}
-              <View style={cardShadow} className="w-full max-w-lg gap-4 rounded-3xl border border-teal-900/10 bg-white p-5 md:p-8">
+              </View>
+            )}
+            <View className="grow justify-center bg-linen px-6 py-7 lg:w-1/2 lg:px-12">
+              <View className="ap-reveal w-full max-w-md self-center gap-5">
+                {!wide && <View className="mb-4">{home}</View>}
                 <View className="gap-2">
                   <Heading className="text-3xl text-ink md:text-4xl">
                     {reset ? 'Set a new password' : signup ? 'Create your account' : 'Welcome back'}
@@ -122,23 +142,23 @@ export default function LoginScreen() {
                   </Text>
                 )}
                 {!reset && <>
-                  <View className="flex-row rounded-2xl bg-stone-100 p-1">
+                  <View className="flex-row rounded-2xl bg-[#e4e8e2] p-1">
                     <Choice label="Sign In" selected={!signup} disabled={busy} onPress={() => switchMode('signin')} />
                     <Choice label="Sign Up" selected={signup} disabled={busy} onPress={() => switchMode('signup')} />
                   </View>
-                  <Field label="Email" placeholder="you@example.com" autoComplete="email" autoCapitalize="none"
+                  <Field variant="underline" label="Email" placeholder="you@example.com" autoComplete="email" autoCapitalize="none"
                     autoCorrect={false} keyboardType="email-address" value={email} onChangeText={setEmail} editable={!busy} />
                 </>}
-                <Field label={reset ? 'New password' : 'Password'} placeholder="Enter your password" secureTextEntry={!visible}
+                <Field variant="underline" label={reset ? 'New password' : 'Password'} placeholder="Enter your password" secureTextEntry={!visible}
                   autoComplete={reset || signup ? 'new-password' : 'current-password'} autoCapitalize="none" autoCorrect={false}
                   value={password} onChangeText={setPassword} editable={!busy} onSubmitEditing={reset ? undefined : submit}
                   trailing={
                     <Pressable accessibilityRole="button" accessibilityLabel={visible ? 'Hide password' : 'Show password'}
-                      hitSlop={12} onPress={() => setVisible(!visible)}>
+                      className="min-h-11 min-w-11 items-center justify-center rounded-full" onPress={() => setVisible(!visible)}>
                       {visible ? <EyeOff size={21} color="#475569" /> : <Eye size={21} color="#475569" />}
                     </Pressable>
                   } />
-                {reset && <Field label="Confirm password" autoComplete="new-password" autoCapitalize="none"
+                {reset && <Field variant="underline" label="Confirm password" autoComplete="new-password" autoCapitalize="none"
                   secureTextEntry={!visible} value={repeat} onChangeText={setRepeat} editable={!busy} onSubmitEditing={submit} />}
                 {callback === 'expired' && <Text accessibilityRole="alert" className="text-red-700">This link is invalid or expired. Request a fresh link below.</Text>}
                 {callback === 'confirmed' && <Text accessibilityRole="alert" className="text-teal-800">Email confirmed. Sign in to continue.</Text>}

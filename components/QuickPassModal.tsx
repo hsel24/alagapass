@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { sage } from '../lib/surfaces.json';
 import { displayDay, displaySync, latestRecords } from '../lib/passport';
 import { hasLocalSticker, inspectSticker, passportAvatar } from '../lib/recordMedia';
 import { usePassport } from '../lib/records';
@@ -81,7 +82,7 @@ export function QuickPassModal({ pet, onClose }: { pet: Pet; onClose: () => void
 
   return (
     <Modal visible animationType="slide" onRequestClose={proof ? closePhoto : onClose}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#eaf3ef' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: sage }}>
         <View className="w-full max-w-xl flex-row items-center justify-between self-center px-4 py-3">
           <Brand />
           <Pressable accessibilityRole="button" accessibilityLabel="Close pass" onPress={onClose}

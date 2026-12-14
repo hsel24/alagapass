@@ -75,6 +75,9 @@ it('protects the editor, handles confirmation and clears private data on account
   expect(await screen.findByText('Luna')).toBeVisible();
   expect(screen.getByText(/Offline/)).toBeVisible();
   expect(screen.getByLabelText('Add pet')).toBeDisabled();
+  expect(screen.getByText('1 pet')).toBeVisible();
+  expect(screen.getByLabelText('Retry refresh')).toBeEnabled();
+  expect(screen.queryByLabelText('Edit Luna')).toBeNull();
   fireEvent.press(screen.getByText('Show Pass'));
   expect(screen.getByText(/Owner-entered profile/)).toBeVisible();
   fireEvent.press(screen.getByLabelText('Close pass'));
@@ -93,6 +96,9 @@ it('opens a restored account and saves a cat with the local breed default', asyn
   }));
   renderRouter(routes);
   await act(async () => emit('INITIAL_SESSION', { user: { id: 'owner-c' } }));
+  expect(await screen.findByText('0 pets')).toBeVisible();
+  expect(screen.getByText('Meet your pet’s new passport')).toBeVisible();
+  expect(screen.getByLabelText('Explore nearby spots')).toBeEnabled();
   fireEvent.press(await screen.findByLabelText('Add pet'));
   expect(await screen.findByDisplayValue('Aspin')).toBeVisible();
   fireEvent.press(screen.getByText('Cat'));
@@ -148,6 +154,9 @@ it('welcomes a guest at root and takes Get Started directly to signup', async ()
   renderRouter(routes, { initialUrl: '/' });
   await act(async () => emit('INITIAL_SESSION', null));
   expect(screen.getByText('Instant Quick-Pass')).toBeVisible();
+  expect(screen.getByText('Bites, scratches & clinic visits')).toBeVisible();
+  expect(screen.getByText('Lost-pet emergency card')).toBeVisible();
+  expect(screen.getByText(/original physical booklet/)).toBeVisible();
   expect(screen.getByText('Luna’s Quick-Pass')).toBeVisible();
   fireEvent.press(screen.getByLabelText('Offline vaccine passport'));
   expect(screen.getByText('5-in-1 sticker')).toBeVisible();
@@ -164,6 +173,11 @@ it('welcomes a guest at root and takes Get Started directly to signup', async ()
   fireEvent.press(screen.getByText('Get Started'));
   expect(await screen.findByText('Create your account')).toBeVisible();
   fireEvent.press(screen.getByText('Sign In'));
+  fireEvent.changeText(screen.getByLabelText('Password'), 'example-password');
+  fireEvent.press(screen.getByLabelText('Show password'));
+  expect(screen.getByLabelText('Password')).toHaveProp('secureTextEntry', false);
+  fireEvent.press(screen.getByLabelText('Hide password'));
+  expect(screen.getByLabelText('Password')).toHaveProp('secureTextEntry', true);
   fireEvent.press(screen.getByText('Forgot password?'));
   expect(await screen.findByText(/Enter your email address above/)).toBeVisible();
 });

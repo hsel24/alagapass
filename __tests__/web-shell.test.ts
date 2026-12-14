@@ -8,6 +8,13 @@ const origin = 'https://app.example';
 const hash = 'a'.repeat(32);
 const bundle = '/_expo/static/js/web/entry-' + hash + '.js';
 
+it('only allows the generated root favicon alongside fingerprinted Expo assets', () => {
+  expect(isStaticFile('favicon.ico')).toBe(true);
+  for (const file of ['favicon.png', 'assets/favicon.ico', 'user.ico', 'favicon.ico?query', 'favicon.ico.map']) {
+    expect(isStaticFile(file)).toBe(false);
+  }
+});
+
 it('limits the build to fingerprinted Expo assets and bundles', () => {
   for (const path of [bundle.slice(1), '_expo/static/css/web-' + hash + '.css',
     'assets/assets/hero.' + hash + '.png', 'assets/node_modules/@fonts/regular.' + hash + '.ttf']) {
