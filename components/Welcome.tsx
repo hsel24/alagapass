@@ -17,7 +17,7 @@ import { Intro } from './Intro';
 import { FeaturePreview } from './FeaturePreview';
 import { linen } from '../lib/surfaces.json';
 import { FeatureGrid, OutingGuide } from './FeatureGrid';
-import { Brand, Heading, cardShadow, pageWidth, useLayout } from './ui';
+import { Brand, Eyebrow, Heading, cardShadow, pageWidth, useLayout } from './ui';
 
 const steps = [
   { title: 'Add your pet', Icon: PawPrint, tint: '#def6ec', ink: '#075449',
@@ -55,7 +55,7 @@ function Questions() {
   return (
     <View className="gap-6 border-t border-surface-line py-12 md:flex-row lg:py-16">
       <Heading className="text-3xl text-ink md:w-1/3 lg:text-4xl">Frequently asked questions</Heading>
-      <View className="md:flex-1">
+      <View style={cardShadow} className="rounded-3xl bg-white px-5 pb-2 md:flex-1 md:px-7">
         {questions.map(([title, detail], index) => (
           <View key={title} className="border-b border-surface-line">
             <Pressable accessibilityRole="button" accessibilityState={{ expanded: expanded === index }}
@@ -75,12 +75,12 @@ function Steps() {
   return (
     <View className="gap-8 py-12 lg:py-20">
       <View className="gap-2">
-        <Text className="text-xs font-extrabold uppercase tracking-widest text-brand-dark">Your first passport</Text>
+        <Eyebrow>Your first passport</Eyebrow>
         <Heading className="text-3xl text-ink md:text-4xl">How it works</Heading>
       </View>
-      <View className="gap-7 md:flex-row">
+      <View className="gap-4 md:flex-row">
         {steps.map(({ title, detail, Icon, tint, ink }, index) => (
-          <View key={title} className="gap-3 md:flex-1">
+          <View key={title} style={cardShadow} className="ap-paper gap-3 rounded-3xl border border-white bg-white p-5 md:flex-1 lg:p-7">
             <View className="flex-row items-center gap-4">
               <View className="rounded-2xl p-3" style={{ backgroundColor: tint }}><Icon size={24} color={ink} /></View>
               <Text className="text-xs font-extrabold uppercase tracking-widest text-brand-dark">Step 0{index + 1}</Text>
@@ -163,7 +163,7 @@ export function Welcome() {
             <View className="items-center gap-6 pb-8 pt-8 md:flex-row md:gap-0 md:pb-12 lg:pt-12">
               <Intro stage="copy" className="w-full md:w-[48%]">
                 <View className="items-center md:items-start">
-                  <View className="mb-5 flex-row items-center gap-2 rounded-full bg-sand px-3 py-2">
+                  <View className="ap-badge mb-5 flex-row items-center gap-2 rounded-full bg-sand px-3 py-2">
                     <Sun color="#92400e" fill="#ffbd45" size={17} />
                     <Text className="text-sm font-bold text-amber-900">Made for Filipino furparents</Text>
                   </View>
@@ -188,7 +188,14 @@ export function Welcome() {
                 </View>
               </Intro>
               <View className="w-full items-center md:w-[52%]">
-                <Intro stage="art" className="w-full"><PetIllustration /></Intro>
+                <Intro stage="art" className="w-full">
+                  <PetIllustration />
+                  {!mobile && <View aria-hidden pointerEvents="none" style={cardShadow}
+                    className="ap-badge absolute right-1 top-3 flex-row items-center gap-2 rounded-full border border-white bg-white/95 px-4 py-2">
+                    <PawPrint size={17} color="#087568" fill="#99e5ca" />
+                    <Text className="font-bold text-brand-dark">Aspin &amp; Puspin</Text>
+                  </View>}
+                </Intro>
                 <Intro stage="preview" className="w-full md:px-2" style={{ marginTop: -Math.min(68, width * (mobile ? 0.085 : 0.05)) }}>
                   <FeaturePreview />
                 </Intro>
@@ -204,13 +211,13 @@ export function Welcome() {
             <View onLayout={e => { positions.current.FAQ = e.nativeEvent.layout.y; }}>
               <Questions />
             </View>
-            <View className="mb-12 flex-row flex-wrap items-center justify-between gap-5 rounded-3xl bg-mint-soft p-6 md:p-9">
+            <View className="ap-paper mb-12 flex-row flex-wrap items-center justify-between gap-5 rounded-3xl bg-mint-soft p-6 md:p-9">
               <Heading className="text-2xl text-ink md:text-3xl">Ready for your first passport?</Heading>
               {start('Create your account')}
             </View>
           </View>
         </View>
-        <View className="bg-teal-950">
+        <View className="ap-editorial bg-teal-950">
           <View style={{ maxWidth: pageWidth }} className="w-full self-center gap-7 px-5 py-10">
             <View className="gap-6 md:flex-row md:justify-between">
               <View className="max-w-sm gap-3 md:flex-1">

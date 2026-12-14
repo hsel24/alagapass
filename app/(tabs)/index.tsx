@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SignOut } from '../../components/DesktopHeader';
 import { PetCard } from '../../components/PetCard';
 import { FurparentTip, PassportSetup } from '../../components/PetGuides';
-import { Brand, Button, Heading, PetListSkeleton, useCardGrid, useLayout } from '../../components/ui';
+import { Brand, Button, Eyebrow, Heading, PawStamp, cardShadow, PetListSkeleton, useCardGrid, useLayout } from '../../components/ui';
 import { displaySync } from '../../lib/passport';
 import { usePets } from '../../lib/pets';
 import { sage } from '../../lib/surfaces.json';
@@ -38,9 +38,13 @@ export default function MyPetsScreen() {
               </View>
             )}
             <View className="gap-5 lg:flex-row">
-              <View className="ap-editorial justify-center gap-3 rounded-3xl bg-teal-950 p-5 lg:flex-1 lg:p-7">
+              <View style={cardShadow} className="ap-editorial overflow-hidden justify-center gap-3 rounded-3xl bg-teal-950 p-5 lg:flex-1 lg:p-7">
+                <PawStamp />
                 <View className="flex-row flex-wrap items-center justify-between gap-3">
-                  <Heading className="text-3xl text-white lg:text-4xl">My Pets</Heading>
+                  <View className="gap-1">
+                    <Eyebrow inverse>Passport collection</Eyebrow>
+                    <Heading className="text-3xl text-white lg:text-4xl">My Pets</Heading>
+                  </View>
                   {count !== undefined && (
                     <Text className="rounded-full bg-mint-soft px-3 py-1.5 font-bold text-brand-dark">
                       {count} {count === 1 ? 'pet' : 'pets'}
@@ -70,8 +74,12 @@ export default function MyPetsScreen() {
                   <Button label="Add pet" secondary icon={<Plus size={18} color="#075449" />}
                     disabled={readOnly || saving} onPress={() => router.push('/pet/new')} />
                   <Pressable accessibilityRole="button" accessibilityLabel="Explore nearby spots" onPress={() => router.push('/radar')}
-                    className="min-h-12 flex-row items-center justify-center gap-2 rounded-2xl border border-white/40 px-3">
-                    <MapPinned size={18} color="white" /><Text className="text-base font-bold text-white">Radar</Text>
+                    className="min-h-12 flex-row items-center justify-center gap-2 rounded-2xl border border-white/40 bg-white/10 px-3 py-2">
+                    <MapPinned size={19} color="#ffda85" />
+                    <View>
+                      <Text className="font-bold text-white">Radar</Text>
+                      <Text className="text-xs text-teal-100">Vets &amp; spots</Text>
+                    </View>
                   </Pressable>
                 </View>
               </View>

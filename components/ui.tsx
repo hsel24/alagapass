@@ -16,6 +16,24 @@ export const cardShadow = Platform.select({
   default: { elevation: 3, shadowColor: '#134e4a' },
 });
 
+export function PawStamp() {
+  return (
+    <View aria-hidden pointerEvents="none" className="absolute -right-5 -top-6 opacity-10"
+      style={{ transform: [{ rotate: '18deg' }] }}>
+      <Image source={require('../assets/favicon.png')} style={{ width: 140, height: 140 }} />
+    </View>
+  );
+}
+
+export function Eyebrow({ children, inverse = false }: { children: ReactNode; inverse?: boolean }) {
+  return (
+    <View className="flex-row items-center gap-2">
+      <View className="h-1 w-5 rounded-full bg-accent-gold" />
+      <Text className={`shrink text-xs font-extrabold uppercase tracking-widest ${inverse ? 'text-teal-100' : 'text-brand-dark'}`}>{children}</Text>
+    </View>
+  );
+}
+
 export const pageWidth = 1200;
 
 export function layoutForWidth(width: number) {

@@ -9,7 +9,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PetIllustration } from '../../components/Welcome';
-import { Brand, Button, Choice, Field, Heading, useLayout } from '../../components/ui';
+import { Brand, Button, Choice, Eyebrow, Field, Heading, cardShadow, useLayout } from '../../components/ui';
 import { linen } from '../../lib/surfaces.json';
 import { useAuth } from '../../lib/auth';
 import { changePassword, requestEmail } from '../../lib/recovery';
@@ -131,10 +131,11 @@ export default function LoginScreen() {
                 </View>
               </View>
             )}
-            <View className="grow justify-center bg-linen px-6 py-7 lg:w-1/2 lg:px-12">
-              <View className="ap-reveal w-full max-w-md self-center gap-5">
+            <View className="ap-sunrise grow justify-center bg-linen px-4 py-7 lg:w-1/2 lg:px-10">
+              <View style={cardShadow} className="ap-reveal w-full max-w-lg self-center gap-5 rounded-[32px] border border-white bg-white p-5 md:p-9">
                 {!wide && <View className="mb-4">{home}</View>}
                 <View className="gap-2">
+                  <Eyebrow>{reset ? 'Account recovery' : 'Pet passport'}</Eyebrow>
                   <Heading className="text-3xl text-ink md:text-4xl">
                     {reset ? 'Set a new password' : signup ? 'Create your account' : 'Welcome back'}
                   </Heading>

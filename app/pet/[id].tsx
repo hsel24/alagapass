@@ -16,7 +16,7 @@ import { WellnessTracker } from '../../components/WellnessTracker';
 import { useAuth } from '../../lib/auth';
 import { QuickPassModal } from '../../components/QuickPassModal';
 import { VaccineBadge } from '../../components/VaccineBadge';
-import { Button, Heading, PassportSkeleton, cardShadow, pageWidth, useLayout } from '../../components/ui';
+import { Button, Eyebrow, Heading, PawStamp, PassportSkeleton, cardShadow, pageWidth, useLayout } from '../../components/ui';
 import { categoryNames, displayDay, displaySync, isEvent, latestRecords } from '../../lib/passport';
 import { passportAvatar } from '../../lib/recordMedia';
 import { usePets } from '../../lib/pets';
@@ -60,8 +60,9 @@ export default function PassportScreen() {
             <>
               <View className="gap-6" style={{ flexDirection: desktop ? 'row' : 'column' }}>
                 <View className="gap-4" style={{ width: desktop ? '36%' : '100%' }}>
-                  <View style={cardShadow} className="ap-pass gap-5 rounded-3xl border border-teal-700 bg-teal-950 p-5 lg:p-6">
-                    <Text className="text-xs font-bold uppercase tracking-widest text-teal-200">Health passport</Text>
+                  <View style={cardShadow} className="ap-pass overflow-hidden gap-4 rounded-3xl border border-teal-700 bg-teal-950 p-5 lg:p-6">
+                    <PawStamp />
+                    <Eyebrow inverse>Health passport</Eyebrow>
                     <View className="flex-row items-center gap-4">
                       <Avatar species={pet.species} uri={passportAvatar(pet)} />
                       <View className="flex-1 gap-1">
@@ -70,10 +71,23 @@ export default function PassportScreen() {
                         {pet.birth_date && <Text className="text-sm text-teal-100">Born {displayDay(pet.birth_date)}</Text>}
                       </View>
                     </View>
+                    {snapshot && (
+                      <View className="flex-row gap-4 rounded-2xl border border-white/15 bg-white/10 p-3">
+                        <View className="flex-1">
+                          <Text className="text-xl font-bold text-white">{snapshot.records.length}</Text>
+                          <Text className="text-sm text-teal-100">Records</Text>
+                        </View>
+                        <View className="flex-1 border-l border-white/25 pl-4">
+                          <Text className="text-xl font-bold text-white">{snapshot.records.filter(row => row.sticker_path).length}</Text>
+                          <Text className="text-sm text-teal-100">Stickers attached</Text>
+                        </View>
+                      </View>
+                    )}
                     <Button label="Show Guard / Groomer Pass" secondary icon={<IdCard size={20} color="#115e59" />}
                       onPress={() => setShow(true)} />
+                    <Button icon={<Plus size={18} color="white" />} label="Log Record" disabled={readOnly} onPress={() => edit()} />
                   </View>
-                  <View className="gap-2 rounded-2xl border border-teal-900/10 bg-teal-50 p-4">
+                  <View className={`gap-2 rounded-2xl border p-4 ${stale ? 'border-amber-200 bg-sand' : 'border-teal-900/10 bg-mint-soft'}`}>
                     {stale && <Text className="font-bold text-amber-900">{offline ? 'Offline' : 'Refresh failed'} · Read only</Text>}
                     <Text className="text-sm text-slate-600">
                       {snapshot ? 'Last synced ' + displaySync(snapshot.savedAt) : stale
@@ -88,10 +102,7 @@ export default function PassportScreen() {
                 </View>
                 <View className="gap-4" style={{ flex: desktop ? 1 : undefined }}>
                   {account && <WellnessTracker key={account.userId + pet.id} cache={account} petId={pet.id} />}
-                  <View className="flex-row flex-wrap items-center justify-between gap-2">
-                    <Heading className="text-2xl text-ink">Timeline</Heading>
-                    <Button icon={<Plus size={18} color="white" />} label="Log Record" disabled={readOnly} onPress={() => edit()} />
-                  </View>
+                  <Heading className="text-2xl text-ink">Timeline</Heading>
                   {!snapshot && status === 'loading' && <PassportSkeleton timeline />}
                   {snapshot && !snapshot.records.length && (
                     <Text className="rounded-2xl bg-cream p-6 text-base leading-6 text-slate-600">No records yet. Log a vaccination, preventive, bite, scratch, clinic or grooming visit.</Text>

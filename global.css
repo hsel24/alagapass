@@ -9,7 +9,7 @@
   }
 }
 
-[role="button"]:focus-visible, [role="link"]:focus-visible, [role="tab"]:focus-visible,
+[role="button"]:focus-visible, [role="link"]:focus-visible, [role="tab"]:focus-visible, [role="checkbox"]:focus-visible,
 input:focus-visible, textarea:focus-visible {
   outline: 3px solid #0d9488;
   outline-offset: 2px;
@@ -114,5 +114,26 @@ input:focus-visible, textarea:focus-visible {
   [role="button"]:not([aria-disabled="true"]):active, [role="link"]:active {
     translate: 0 0;
     scale: .98;
+  }
+}
+
+@media screen {
+  .ap-paper {
+    background-image: radial-gradient(circle at 100% 0%, transparent 58px, #08756810 59px, transparent 61px),
+      radial-gradient(circle at 100% 0%, #ffffff50 84px, #08756810 85px, transparent 87px);
+  }
+  .ap-badge {
+    box-shadow: 0 4px 16px #073c3914, inset 0 0 0 1px #ffffff80;
+  }
+}
+@keyframes ap-nod {
+  50% { transform: translateY(-4px) rotate(-1deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ap-badge { animation: ap-nod 1.6s ease-in-out .7s 2; }
+  [role="checkbox"] { transition: background-color 160ms ease; }
+  @media (hover: hover) {
+    [role="checkbox"]:hover { background-color: #ffffff30; }
+    .ap-choice:hover { box-shadow: inset 0 0 0 1px #08756844; }
   }
 }

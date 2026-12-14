@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 
+import { Preloader } from '../components/Preloader';
 import { DesktopHeader } from '../components/DesktopHeader';
 import { DisplayFontReady, Skeleton } from '../components/ui';
 import { AuthProvider, useAuth } from '../lib/auth';
@@ -83,7 +84,10 @@ export default function RootLayout() {
         </Text>
       )}
       <DisplayFontReady.Provider value={loaded}>
-        <Routes />
+        <View style={{ flex: 1 }}>
+          <Routes />
+          <Preloader />
+        </View>
       </DisplayFontReady.Provider>
     </AuthProvider>
   );

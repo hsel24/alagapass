@@ -6,7 +6,7 @@ import WifiOff from 'lucide-react-native/icons/wifi-off';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { cardShadow } from './ui';
+import { PawStamp, cardShadow } from './ui';
 
 // Public examples never read a passport, query the directory or request location.
 const examples = [
@@ -36,6 +36,7 @@ export function FeaturePreview() {
   return (
     <View style={cardShadow} className="w-full max-w-md self-center rounded-3xl border border-white bg-white p-1.5">
       <View accessibilityLiveRegion="polite" className={`overflow-hidden rounded-[19px] p-4 ${current.tone}`}>
+        <PawStamp />
         <View key={current.title} className="ap-reveal gap-3">
           <View className="flex-row items-center gap-2 md:gap-3">
             <View className="rounded-2xl bg-sand p-2"><Portrait size={26} color="#075449" /></View>
@@ -45,7 +46,7 @@ export function FeaturePreview() {
             </View>
             <Text className="rounded-full bg-white/15 px-2 py-1 text-xs font-semibold text-white">Sample</Text>
           </View>
-          <View className="flex-row flex-wrap items-center justify-between gap-1 border-t border-white/20 pt-3">
+          <View className="flex-row flex-wrap items-center justify-between gap-1 border-t border-dashed border-white/40 pt-3">
             <Text className="font-bold text-white">{current.label}</Text>
             <Text className="font-semibold text-teal-100">{current.value}</Text>
           </View>
@@ -60,7 +61,7 @@ export function FeaturePreview() {
             <Pressable key={title} accessibilityRole="button" accessibilityLabel={title}
               accessibilityHint={example.context} accessibilityState={{ selected: active }} aria-pressed={active}
               onPress={() => select(example)}
-              className={`min-h-12 flex-1 flex-row flex-wrap items-center justify-center gap-1 rounded-2xl py-2 ${active ? 'bg-mint-soft' : 'hover:bg-surface-muted'}`}>
+              className={`ap-choice min-h-12 flex-1 flex-row flex-wrap items-center justify-center gap-1 rounded-2xl py-2 ${active ? 'bg-mint-soft' : 'hover:bg-surface-muted'}`}>
               <Icon color={active ? '#075449' : '#475d62'} size={17} />
               <Text className={`text-sm font-bold ${active ? 'text-brand-dark' : 'text-ink-muted'}`}>{short}</Text>
             </Pressable>
