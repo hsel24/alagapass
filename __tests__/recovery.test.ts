@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { changePassword, parseCallback, requestEmail } from '../lib/recovery';
 
 const mockReset = jest.fn().mockResolvedValue({ error: null });
@@ -35,4 +36,38 @@ it('updates only after the isolated recovery client accepts the session', async 
   await changePassword(tokens, 'example');
   expect(mockSession).toHaveBeenCalledWith(tokens);
   expect(mockUpdate).toHaveBeenCalledWith({ password: 'example' });
+});
+
+it('uses the current web origin including its port for both email actions', async () => {
+  const origin = 'https://preview.example.com:8443';
+  const location = Object.getOwnPropertyDescriptor(window, 'location');
+  const platform = jest.replaceProperty(Platform, 'OS', 'web');
+  try {
+    Object.defineProperty(window, 'location', { configurable: true, value: { origin } });
+    const email = 'test@example.com';
+    await requestEmail('reset', email);
+    await requestEmail('resend', email);
+    expect(mockReset).toHaveBeenLastCalledWith(email, { redirectTo: origin + '/login' });
+    expect(mockResend).toHaveBeenLastCalledWith({
+      type: 'signup', email, options: { emailRedirectTo: origin + '/login' },
+    });
+  } finally {
+    platform.restore();
+    if (location) Object.defineProperty(window, 'location', location);
+    else Reflect.deleteProperty(window, 'location');
+  }
+});
+
+it.each(['/', '/login'])('handles web email callbacks at %s', path => {
+  const origin = 'https://app.example.com';
+  const parse = (suffix: string) => parseCallback(origin + path + suffix, origin);
+  expect(parse('?mode=signup')).toBeNull();
+  expect(parse('#type=signup&access_token=a')).toBe('confirmed');
+  expect(parse('?type=recovery&access_token=a&refresh_token=b')).toEqual({ access_token: 'a', refresh_token: 'b' });
+  expect(parse('?type=recovery#access_token=a&refresh_token=b')).toEqual({ access_token: 'a', refresh_token: 'b' });
+  expect(parse('?error_code=otp_expired#type=signup&access_token=a')).toBe('expired');
+  expect(parse('#error_description=invalid')).toBe('expired');
+  expect(parse('?type=signup')).toBe('expired');
+  expect(parse('?type=signup#type=recovery&access_token=a')).toBe('expired');
+  expect(parseCallback(origin + '/radar?type=signup&access_token=a', origin)).toBeNull();
 });

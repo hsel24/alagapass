@@ -1,5 +1,5 @@
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { Dimensions } from 'react-native';
+import { Dimensions, Linking } from 'react-native';
 
 import LoginScreen from '../app/(auth)/login';
 import TabLayout from '../app/(tabs)/_layout';
@@ -66,6 +66,9 @@ it('protects the editor, handles confirmation and clears private data on account
   fireEvent.changeText(screen.getByLabelText('Password'), 'test-password');
   fireEvent.press(screen.getByText('Create account'));
   expect(await screen.findByText(/Check your inbox/)).toBeVisible();
+  expect(mockAuth.signUp).toHaveBeenCalledWith(expect.objectContaining({
+    options: { emailRedirectTo: 'alagapass://login' },
+  }));
   fireEvent.changeText(screen.getByLabelText('Password'), 'test-password');
   fireEvent.press(screen.getByText('Sign in'));
   await waitFor(() => expect(mockAuth.signInWithPassword).toHaveBeenCalledWith({
@@ -245,5 +248,23 @@ it('keeps a single signed-in header through tablet and desktop resizes', async (
     }
   } finally {
     act(() => Dimensions.set(original));
+  }
+});
+
+it('takes a confirmation callback from home through sign-in to the account', async () => {
+  mockOnline = true;
+  jest.spyOn(pets, 'fetchPets').mockResolvedValue([]);
+  const initial = jest.spyOn(Linking, 'getInitialURL').mockResolvedValue('alagapass://login?type=signup&access_token=test');
+  try {
+    renderRouter(routes, { initialUrl: '/' });
+    await act(async () => emit('INITIAL_SESSION', null));
+    expect(await screen.findByText(/Email confirmed/)).toBeVisible();
+    fireEvent.changeText(screen.getByLabelText('Email'), 'owner@example.com');
+    fireEvent.changeText(screen.getByLabelText('Password'), 'example-password');
+    await act(async () => fireEvent.press(screen.getByText('Sign in')));
+    await act(async () => emit('SIGNED_IN', { user: { id: 'confirmed' } }));
+    expect(await screen.findByText('0 pets')).toBeVisible();
+  } finally {
+    initial.mockRestore();
   }
 });

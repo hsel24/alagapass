@@ -6,26 +6,41 @@ import { createRecoveryClient, getSupabase } from './supabase';
 type Tokens = { access_token: string; refresh_token: string };
 type Callback = Tokens | 'expired' | 'confirmed';
 
+const nativeLogin = 'alagapass://login';
+
+export function emailRedirectTo() {
+  return Platform.OS === 'web' ? window.location.origin + '/login' : nativeLogin;
+}
+
 export async function requestEmail(action: 'reset' | 'resend', email: string) {
   const { auth } = getSupabase();
-  const redirectTo = Platform.OS === 'web' ? window.location.origin + '/login' : 'alagapass://login';
+  const redirectTo = emailRedirectTo();
   const { error } = action === 'reset'
     ? await auth.resetPasswordForEmail(email, { redirectTo })
     : await auth.resend({ type: 'signup', email, options: { emailRedirectTo: redirectTo } });
   if (error) throw error;
 }
 
-// Only accept implicit-flow callbacks from our login route. Keep credentials out of route params.
+// Supabase can fall back to the web Site URL. Never follow a redirect supplied in the link.
 export function parseCallback(url: string, origin?: string): Callback | null {
-  const [route, hash] = url.split('#');
-  if (!hash || route !== (origin ? origin + '/login' : 'alagapass://login')) return null;
-  const params = new URLSearchParams(hash);
-  if (params.has('error')) return 'expired';
-  const access_token = params.get('access_token');
-  const refresh_token = params.get('refresh_token');
-  if (params.get('type') === 'signup' && access_token) return 'confirmed';
-  if (params.get('type') !== 'recovery') return null;
-  return access_token && refresh_token ? { access_token, refresh_token } : 'expired';
+  const [beforeHash = '', hash] = url.split('#');
+  const [route, query] = beforeHash.split('?');
+  if (origin ? route !== origin + '/' && route !== origin + '/login' : route !== nativeLogin) return null;
+
+  const params = new URLSearchParams(query);
+  new URLSearchParams(hash).forEach((value, key) => params.append(key, value));
+  if (['error', 'error_code', 'error_description'].some(key => params.has(key))) return 'expired';
+  if (['type', 'access_token', 'refresh_token'].some(key => params.getAll(key).length > 1)) return 'expired';
+
+  const type = params.get('type');
+  const access_token = params.get('access_token')?.trim();
+  const refresh_token = params.get('refresh_token')?.trim();
+  if (type === 'signup' && access_token) return 'confirmed';
+  if (type === 'recovery' && access_token && refresh_token) return { access_token, refresh_token };
+  if (type === 'signup' || type === 'recovery' || params.has('access_token') || params.has('refresh_token')) {
+    return 'expired';
+  }
+  return null;
 }
 
 export function useEmailCallback() {
@@ -33,10 +48,10 @@ export function useEmailCallback() {
   useEffect(() => {
     if (Platform.OS === 'web') {
       function receive() {
-        const { href, origin, pathname, hash } = window.location;
+        const { href, origin, pathname, search, hash } = window.location;
         const result = parseCallback(href, origin);
-        if (result || hash.includes('access_token=')) {
-          window.history.replaceState(window.history.state, '', pathname);
+        if (result || /[?#&](access_token|refresh_token)=/.test(search + hash)) {
+          window.history.replaceState(window.history.state, '', result ? '/login' : pathname);
         }
         if (result) setCallback(result);
       }

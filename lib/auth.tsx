@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { AppState } from 'react-native';
 
 import { PetCache } from './cache';
-import { useEmailCallback } from './recovery';
+import { emailRedirectTo, useEmailCallback } from './recovery';
 import { getSupabase } from './supabase';
 
 type Auth = ReturnType<typeof useEmailCallback> & {
@@ -24,7 +24,7 @@ async function authenticate(mode: 'signin' | 'signup', email: string, password: 
   const credentials = { email: email.trim(), password };
   const { auth } = getSupabase();
   const { data, error } = mode === 'signup'
-    ? await auth.signUp(credentials)
+    ? await auth.signUp({ ...credentials, options: { emailRedirectTo: emailRedirectTo() } })
     : await auth.signInWithPassword(credentials);
   if (error) throw error;
   return data.session ? 'signedIn' as const : 'verify' as const;

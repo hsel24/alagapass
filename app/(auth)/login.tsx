@@ -30,7 +30,7 @@ export default function LoginScreen() {
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const signup = mode === 'signup';
+  const signup = !callback && mode === 'signup';
 
   function switchMode(next: typeof mode) {
     setMode(next);
@@ -78,11 +78,17 @@ export default function LoginScreen() {
         await changePassword(reset, password);
         switchMode('signin');
         setMessage('Password updated. Sign in with your new password.');
-      } else if (await authenticate(mode, email, password) === 'verify') {
+      } else if (await authenticate(signup ? 'signup' : 'signin', email, password) === 'verify') {
         switchMode('signin');
-        setMessage('Check your inbox to confirm your email, then sign in.');
+        setMessage('Check your inbox to confirm your email, then sign in. If the link is missing, choose Resend confirmation.');
+      } else {
+        dismiss();
       }
     } catch (err) {
+      if (err instanceof Error && 'code' in err && err.code === 'email_not_confirmed') {
+        setError('Confirm your email before signing in. Choose Resend confirmation for a new link.');
+        return;
+      }
       setError(err instanceof Error && err.name === 'AuthApiError'
         ? err.message : 'Could not connect. Check your internet and try again.');
     } finally {
@@ -160,7 +166,7 @@ export default function LoginScreen() {
                   } />
                 {reset && <Field variant="underline" label="Confirm password" autoComplete="new-password" autoCapitalize="none"
                   secureTextEntry={!visible} value={repeat} onChangeText={setRepeat} editable={!busy} onSubmitEditing={submit} />}
-                {callback === 'expired' && <Text accessibilityRole="alert" className="text-red-700">This link is invalid or expired. Request a fresh link below.</Text>}
+                {callback === 'expired' && <Text accessibilityRole="alert" className="text-red-700">This link is invalid or expired. Enter your email, then choose Resend confirmation or Forgot password?</Text>}
                 {callback === 'confirmed' && <Text accessibilityRole="alert" className="text-teal-800">Email confirmed. Sign in to continue.</Text>}
                 {!!message && <Text accessibilityRole="alert" className="rounded-xl bg-teal-50 p-3 text-teal-900">{message}</Text>}
                 {!!(error || notice) && <Text accessibilityRole="alert" className="rounded-xl bg-red-50 p-3 text-red-800">{error || notice}</Text>}
